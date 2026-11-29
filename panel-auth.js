@@ -1,0 +1,155 @@
+// Owner/Admin panel password gate
+(function () {
+  const SUPABASE_URL = "https://uxrdbkdvlxvfpqhpwqnz.supabase.co";
+  const ANON_KEY = "sb_publishable_REEIJ0K1LPvBwZ_tu-9w7Q_sBQENfmx";
+
+  async function rpc(name, body) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: {
+        "apikey": ANON_KEY,
+        "Authorization": "Bearer " + ANON_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body || {})
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }
+
+  function getRole() {
+    try { return sessionStorage.getItem("mayday-panel-role"); } catch (e) { return null; }
+  }
+  function setRole(role) {
+    try {
+      if (role) sessionStorage.setItem("mayday-panel-role", role);
+      else sessionStorage.removeItem("mayday-panel-role");
+    } catch (e) {}
+  }
+
+  function showLogin() {
+    if (document.getElementById("mayday-login-modal")) return;
+    const modal = document.createElement("div");
+    modal.id = "mayday-login-modal";
+    modal.innerHTML = `
+      <div class="mayday-login-backdrop"></div>
+      <div class="mayday-login-box">
+        <h3>Вход в панель</h3>
+        <input type="password" id="mayday-login-pw" placeholder="Пароль" autocomplete="current-password">
+        <div class="mayday-login-actions">
+          <button type="button" id="mayday-login-btn">Войти</button>
+          <button type="button" id="mayday-login-cancel">Отмена</button>
+        </div>
+        <div id="mayday-login-msg"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const close = () => modal.remove();
+    modal.querySelector(".mayday-login-backdrop").onclick = close;
+    modal.querySelector("#mayday-login-cancel").onclick = close;
+
+    modal.querySelector("#mayday-login-btn").onclick = async () => {
+      const pw = modal.querySelector("#mayday-login-pw").value;
+      const msg = modal.querySelector("#mayday-login-msg");
+      msg.textContent = "Проверка...";
+      try {
+        const role = await rpc("mayday_panel_login", { p_password: pw });
+        if (role === "owner" || role === "admin") {
+          setRole(role);
+          close();
+          renderControls();
+        } else {
+          msg.textContent = "Неверный пароль или вход заблокирован";
+        }
+      } catch (e) {
+        msg.textContent = "Ошибка: " + e.message;
+      }
+    };
+    modal.querySelector("#mayday-login-pw").onkeydown = (e) => {
+      if (e.key === "Enter") modal.querySelector("#mayday-login-btn").click();
+    };
+  }
+
+  function renderControls() {
+    const role = getRole();
+    let bar = document.getElementById("mayday-panel-bar");
+    if (!role) {
+      if (bar) bar.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "mayday-panel-bar";
+      document.body.appendChild(bar);
+    }
+    if (role === "owner") {
+      bar.innerHTML = `
+        <span>Владелец</span>
+        <button type="button" id="md-change-admin">Сменить пароль админа</button>
+        <button type="button" id="md-block-admins">Блок/разблок админов</button>
+        <button type="button" id="md-logout">Выйти</button>
+      `;
+      bar.querySelector("#md-change-admin").onclick = async () => {
+        const cur = prompt("Текущий супер-пароль:");
+        if (!cur) return;
+        const neu = prompt("Новый пароль админа:");
+        if (!neu) return;
+        try {
+          const ok = await rpc("mayday_panel_set_admin_password", {
+            p_owner_password: cur,
+            p_new_admin_password: neu
+          });
+          alert(ok ? "Пароль админа изменён" : "Неверный супер-пароль");
+        } catch (e) { alert("Ошибка: " + e.message); }
+      };
+      bar.querySelector("#md-block-admins").onclick = async () => {
+        const cur = prompt("Супер-пароль:");
+        if (!cur) return;
+        const block = confirm("Заблокировать вход админов? (Отмена = разблокировать)");
+        try {
+          const ok = await rpc("mayday_panel_set_admins_blocked", {
+            p_owner_password: cur,
+            p_blocked: block
+          });
+          alert(ok ? (block ? "Админы заблокированы" : "Админы разблокированы") : "Неверный супер-пароль");
+        } catch (e) { alert("Ошибка: " + e.message); }
+      };
+    } else {
+      bar.innerHTML = `<span>Админ</span><button type="button" id="md-logout">Выйти</button>`;
+    }
+    bar.querySelector("#md-logout").onclick = () => {
+      setRole(null);
+      bar.remove();
+    };
+  }
+
+  function addLoginButton() {
+    if (document.getElementById("mayday-panel-login-btn")) return;
+    const header = document.querySelector(".header-tools, .header");
+    if (!header) return;
+    const btn = document.createElement("button");
+    btn.id = "mayday-panel-login-btn";
+    btn.type = "button";
+    btn.textContent = "Панель";
+    btn.className = "mayday-panel-login-btn";
+    btn.onclick = () => {
+      if (getRole()) renderControls();
+      else showLogin();
+    };
+    header.appendChild(btn);
+  }
+
+  function init() {
+    addLoginButton();
+    if (getRole()) renderControls();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+  const obs = new MutationObserver(init);
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
