@@ -1,68 +1,82 @@
-// Literature page sub-navigation: makes paper / PDF / audio blocks clearly visible
+// Literature page accordion: paper / PDF / audio open one at a time
 (function () {
   function init() {
     const page = document.querySelector('.lit-page');
-    if (!page || page.dataset.navAdded) return;
+    if (!page || page.dataset.accordionAdded) return;
 
     const blocks = Array.from(page.querySelectorAll('.lit-block'));
     if (blocks.length < 2) return;
 
-    const labels = blocks.map((block, i) => {
-      const h = block.querySelector('h2, .subhead');
-      return (h && h.textContent.trim()) || ['Бумажные', 'PDF', 'Аудио'][i] || 'Раздел';
-    });
-
-    // Give blocks ids for scrolling
     blocks.forEach((block, i) => {
-      if (!block.id) block.id = 'lit-block-' + i;
-    });
+      const heading = block.querySelector('h2.subhead, h2, .subhead');
+      if (!heading) return;
 
-    const nav = document.createElement('nav');
-    nav.className = 'lit-subnav';
-    nav.setAttribute('aria-label', 'Разделы литературы');
+      // Wrap content after heading
+      const content = document.createElement('div');
+      content.className = 'lit-accordion-content';
+      let next = heading.nextSibling;
+      while (next) {
+        const current = next;
+        next = next.nextSibling;
+        content.appendChild(current);
+      }
+      block.appendChild(content);
 
-    labels.forEach((label, i) => {
-      const btn = document.createElement('a');
-      btn.href = '#' + blocks[i].id;
-      btn.className = 'lit-subnav-btn';
-      btn.textContent = label;
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const target = document.getElementById(blocks[i].id);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          // highlight active
-          nav.querySelectorAll('.lit-subnav-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
+      // Make heading a button
+      heading.classList.add('lit-accordion-header');
+      heading.setAttribute('role', 'button');
+      heading.setAttribute('tabindex', '0');
+      heading.setAttribute('aria-expanded', 'false');
+
+      function toggle() {
+        const isOpen = block.classList.contains('open');
+        // Close all
+        blocks.forEach(b => {
+          b.classList.remove('open');
+          const h = b.querySelector('.lit-accordion-header');
+          if (h) h.setAttribute('aria-expanded', 'false');
+        });
+        // Open this one if it was closed
+        if (!isOpen) {
+          block.classList.add('open');
+          heading.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      heading.addEventListener('click', toggle);
+      heading.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
         }
       });
-      nav.appendChild(btn);
+
+      // Start closed
+      block.classList.remove('open');
     });
 
-    // Insert after the main heading / intro
-    const intro = page.querySelector('.page-intro');
-    const h1 = page.querySelector('h1');
-    const insertAfter = intro || h1;
-    if (insertAfter) {
-      insertAfter.parentNode.insertBefore(nav, insertAfter.nextSibling);
-    } else {
-      page.insertBefore(nav, page.firstChild);
+    // Open the first one by default so something is visible
+    if (blocks[0]) {
+      blocks[0].classList.add('open');
+      const h = blocks[0].querySelector('.lit-accordion-header');
+      if (h) h.setAttribute('aria-expanded', 'true');
     }
 
-    page.dataset.navAdded = '1';
+    page.dataset.accordionAdded = '1';
+  }
+
+  function tryInit() {
+    if (document.querySelector('.lit-page') && !document.querySelector('.lit-page').dataset.accordionAdded) {
+      init();
+    }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', tryInit);
   } else {
-    init();
+    tryInit();
   }
 
-  // Also run after possible client-side navigation
-  const observer = new MutationObserver(() => {
-    if (document.querySelector('.lit-page') && !document.querySelector('.lit-page').dataset.navAdded) {
-      init();
-    }
-  });
+  const observer = new MutationObserver(tryInit);
   observer.observe(document.body, { childList: true, subtree: true });
 })();
