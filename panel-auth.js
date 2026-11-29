@@ -87,6 +87,7 @@
       bar.innerHTML = `
         <span>Владелец</span>
         <button type="button" id="md-change-admin">Сменить пароль админа</button>
+        <button type="button" id="md-change-owner">Сменить супер-пароль</button>
         <button type="button" id="md-block-admins">Блок/разблок админов</button>
         <button type="button" id="md-logout">Выйти</button>
       `;
@@ -101,6 +102,25 @@
             p_new_admin_password: neu
           });
           alert(ok ? "Пароль админа изменён" : "Неверный супер-пароль");
+        } catch (e) { alert("Ошибка: " + e.message); }
+      };
+      bar.querySelector("#md-change-owner").onclick = async () => {
+        const cur = prompt("Текущий супер-пароль:");
+        if (!cur) return;
+        const neu = prompt("Новый супер-пароль:");
+        if (!neu) return;
+        try {
+          const ok = await rpc("mayday_panel_set_owner_password", {
+            p_current_owner_password: cur,
+            p_new_owner_password: neu
+          });
+          if (ok) {
+            alert("Супер-пароль изменён. Войди заново.");
+            setRole(null);
+            bar.remove();
+          } else {
+            alert("Неверный текущий супер-пароль");
+          }
         } catch (e) { alert("Ошибка: " + e.message); }
       };
       bar.querySelector("#md-block-admins").onclick = async () => {
