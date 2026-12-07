@@ -162,32 +162,35 @@
     if (logout) logout.onclick = () => { setRole(null); bar.remove(); };
   }
 
-  function addLoginButton() {
-    if (document.getElementById("mayday-panel-login-btn")) return;
-    const header = document.querySelector(".header-tools") || document.querySelector(".header");
-    if (!header) return;
-    const btn = document.createElement("button");
-    btn.id = "mayday-panel-login-btn";
-    btn.type = "button";
-    btn.textContent = "Панель";
-    btn.className = "mayday-panel-login-btn";
-    btn.onclick = () => {
-      if (getRole()) renderControls();
-      else showLogin();
-    };
-    header.appendChild(btn);
+  function hookFooterLink() {
+    const candidates = Array.from(document.querySelectorAll("a, button, span, div"));
+    for (const el of candidates) {
+      const t = (el.textContent || "").trim();
+      if (/^Панель владельца/i.test(t) && !el.dataset.panelHooked) {
+        el.dataset.panelHooked = "1";
+        el.style.cursor = "pointer";
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (getRole()) renderControls();
+          else showLogin();
+        });
+      }
+    }
+    const oldBtn = document.getElementById("mayday-panel-login-btn");
+    if (oldBtn) oldBtn.remove();
   }
 
   function init() {
-    addLoginButton();
+    hookFooterLink();
     if (getRole()) renderControls();
   }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {
-    setTimeout(init, 100);
+    setTimeout(init, 200);
   }
-  const obs = new MutationObserver(() => { addLoginButton(); });
+  const obs = new MutationObserver(hookFooterLink);
   obs.observe(document.body, { childList: true, subtree: true });
 })();

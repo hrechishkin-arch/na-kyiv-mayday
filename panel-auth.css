@@ -1,27 +1,7 @@
-.mayday-panel-login-btn {
-  position: fixed;
-  bottom: 16px;
-  right: 16px;
-  z-index: 90;
-  background: rgba(0,0,0,.55);
-  color: #fff;
-  border: 0;
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  opacity: 0.5;
-  margin: 0;
-  transition: opacity .15s;
-}
-.mayday-panel-login-btn:hover,
-.mayday-panel-login-btn:focus {
-  opacity: 1;
-}
-html[data-theme=dark] .mayday-panel-login-btn {
-  background: rgba(255,255,255,.3);
-  color: #fff;
+/* Hide old floating panel button */
+.mayday-panel-login-btn,
+#mayday-panel-login-btn {
+  display: none !important;
 }
 
 #mayday-login-modal {
