@@ -4,6 +4,25 @@
   display: none !important;
 }
 
+.mayday-footer-panel-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: #697266;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mayday-footer-panel-link:hover {
+  color: #25372f;
+  text-decoration: underline;
+}
+html[data-theme=dark] .mayday-footer-panel-link {
+  color: #aaa;
+}
+html[data-theme=dark] .mayday-footer-panel-link:hover {
+  color: #fff;
+}
+
 #mayday-login-modal {
   position: fixed;
   inset: 0;

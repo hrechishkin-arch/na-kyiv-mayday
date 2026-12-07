@@ -163,10 +163,24 @@
   }
 
   function hookFooterLink() {
-    const candidates = Array.from(document.querySelectorAll("a, button, span, div"));
+    const footer = document.querySelector("footer");
+    if (footer && !document.getElementById("mayday-footer-panel-link")) {
+      const link = document.createElement("a");
+      link.id = "mayday-footer-panel-link";
+      link.href = "#";
+      link.textContent = "Панель владельца →";
+      link.className = "mayday-footer-panel-link";
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (getRole()) renderControls();
+        else showLogin();
+      });
+      footer.appendChild(link);
+    }
+    const candidates = Array.from(document.querySelectorAll("a, button, span"));
     for (const el of candidates) {
       const t = (el.textContent || "").trim();
-      if (/^Панель владельца/i.test(t) && !el.dataset.panelHooked) {
+      if (/^Панель владельца/i.test(t) && !el.dataset.panelHooked && el.id !== "mayday-footer-panel-link") {
         el.dataset.panelHooked = "1";
         el.style.cursor = "pointer";
         el.addEventListener("click", (e) => {
