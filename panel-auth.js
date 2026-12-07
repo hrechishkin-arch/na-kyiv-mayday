@@ -4,17 +4,29 @@
   const ANON_KEY = "sb_publishable_REEIJ0K1LPvBwZ_tu-9w7Q_sBQENfmx";
 
   async function rpc(name, body) {
-    const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
-      method: "POST",
-      headers: {
-        "apikey": ANON_KEY,
-        "Authorization": "Bearer " + ANON_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(body || {})
-    });
-    if (!res.ok) throw new Error(await res.text());
-    return res.json();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+        method: "POST",
+        headers: {
+          "apikey": ANON_KEY,
+          "Authorization": "Bearer " + ANON_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify(body || {}),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      const text = await res.text();
+      if (!res.ok) throw new Error(res.status + " " + text.slice(0, 200));
+      try { return JSON.parse(text); } catch (e) { return text; }
+    } catch (e) {
+      clearTimeout(timer);
+      if (e.name === "AbortError") throw new Error("Таймаут запроса (12с)");
+      throw e;
+    }
   }
 
   function getRole() {
@@ -52,7 +64,11 @@
     modal.querySelector("#mayday-login-btn").onclick = async () => {
       const pw = modal.querySelector("#mayday-login-pw").value;
       const msg = modal.querySelector("#mayday-login-msg");
+      const btn = modal.querySelector("#mayday-login-btn");
+      if (!pw) { msg.textContent = "Введите пароль"; return; }
+      btn.disabled = true;
       msg.textContent = "Проверка...";
+      msg.style.color = "#666";
       try {
         const role = await rpc("mayday_panel_login", { p_password: pw });
         if (role === "owner" || role === "admin") {
@@ -60,10 +76,14 @@
           close();
           renderControls();
         } else {
+          msg.style.color = "#c00";
           msg.textContent = "Неверный пароль или вход заблокирован";
+          btn.disabled = false;
         }
       } catch (e) {
-        msg.textContent = "Ошибка: " + e.message;
+        msg.style.color = "#c00";
+        msg.textContent = "Ошибка: " + (e.message || e);
+        btn.disabled = false;
       }
     };
     modal.querySelector("#mayday-login-pw").onkeydown = (e) => {
@@ -138,15 +158,13 @@
     } else {
       bar.innerHTML = `<span>Админ</span><button type="button" id="md-logout">Выйти</button>`;
     }
-    bar.querySelector("#md-logout").onclick = () => {
-      setRole(null);
-      bar.remove();
-    };
+    const logout = bar.querySelector("#md-logout");
+    if (logout) logout.onclick = () => { setRole(null); bar.remove(); };
   }
 
   function addLoginButton() {
     if (document.getElementById("mayday-panel-login-btn")) return;
-    const header = document.querySelector(".header-tools, .header");
+    const header = document.querySelector(".header-tools") || document.querySelector(".header");
     if (!header) return;
     const btn = document.createElement("button");
     btn.id = "mayday-panel-login-btn";
@@ -168,8 +186,8 @@
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {
-    init();
+    setTimeout(init, 100);
   }
-  const obs = new MutationObserver(init);
+  const obs = new MutationObserver(() => { addLoginButton(); });
   obs.observe(document.body, { childList: true, subtree: true });
 })();
