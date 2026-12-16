@@ -77,8 +77,13 @@ html[data-theme=dark] header.header {
 
 /* Literature download + read buttons */
 .lit-block .download-button,
-.lit-block .read-button {
+.lit-block .read-button,
+button.download-button,
+button.read-button,
+.lit-actions .download-button,
+.lit-actions .read-button {
   background: #000 !important;
+  background-color: #000 !important;
   color: #fff !important;
   border: 0 !important;
   border-radius: 10px !important;
@@ -86,10 +91,16 @@ html[data-theme=dark] header.header {
   font-weight: 600 !important;
   cursor: pointer;
   font-size: 14px;
+  box-shadow: none !important;
 }
 html[data-theme=dark] .lit-block .download-button,
-html[data-theme=dark] .lit-block .read-button {
+html[data-theme=dark] .lit-block .read-button,
+html[data-theme=dark] button.download-button,
+html[data-theme=dark] button.read-button,
+html[data-theme=dark] .lit-actions .download-button,
+html[data-theme=dark] .lit-actions .read-button {
   background: #fff !important;
+  background-color: #fff !important;
   color: #111 !important;
 }
 .lit-actions {
