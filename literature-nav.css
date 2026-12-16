@@ -261,3 +261,38 @@ audio {
     text-align: center !important;
   }
 }
+
+/* Desktop: buttons aligned to the right in literature and newcomer */
+@media (min-width: 761px) {
+  .lit-block .resource-link,
+  .newcomer-card .resource-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+  .lit-block .resource-link > div:first-of-type,
+  .newcomer-card .resource-link > div:first-of-type {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .lit-block .resource-link > div:last-child,
+  .lit-block .lit-actions,
+  .newcomer-card .resource-link > div:last-child,
+  .newcomer-card .lit-actions {
+    margin-left: auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+  }
+  .lit-block .download-button,
+  .lit-block .read-button,
+  .newcomer-card .download-button,
+  .newcomer-card .read-button {
+    width: auto !important;
+    min-width: 100px !important;
+    padding: 8px 16px !important;
+  }
+}
