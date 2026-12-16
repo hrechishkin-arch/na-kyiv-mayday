@@ -296,3 +296,19 @@ audio {
     padding: 8px 16px !important;
   }
 }
+
+/* Newcomer mobile: same side margins as literature */
+@media (max-width: 760px) {
+  .page.lit-page .newcomer-card,
+  .lit-block.newcomer-card {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+  }
+  .newcomer-card .resource-link {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
