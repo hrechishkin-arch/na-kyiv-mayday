@@ -111,7 +111,7 @@ html[data-theme=dark] .lit-actions .read-button {
   margin-top: 8px;
 }
 
-/* Mobile: buttons in a row, aligned right (original style) */
+/* Mobile: equal-size buttons, stacked and right-aligned */
 @media (max-width: 760px) {
   .lit-block h2,
   .lit-block .subhead,
@@ -125,22 +125,24 @@ html[data-theme=dark] .lit-actions .read-button {
   }
   .lit-actions,
   .lit-block .lit-actions {
-    flex-direction: row !important;
-    justify-content: flex-end !important;
-    align-items: center !important;
-    width: 100% !important;
-    gap: 8px !important;
-    margin-left: auto;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    width: auto !important;
+    margin-left: auto !important;
+    gap: 6px !important;
   }
   .lit-actions .download-button,
   .lit-actions .read-button,
   .lit-block .download-button,
   .lit-block .read-button {
-    width: auto !important;
-    min-width: 0 !important;
-    padding: 8px 12px !important;
+    width: 110px !important;
+    min-width: 110px !important;
+    max-width: 110px !important;
+    padding: 8px 0 !important;
     font-size: 13px !important;
+    text-align: center !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
   }
 }
 
