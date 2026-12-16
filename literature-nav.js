@@ -40,8 +40,8 @@
       }
       block.appendChild(content);
 
-      // Start collapsed except first
-      const open = i === 0;
+      // Start all collapsed
+      const open = false;
       content.style.maxHeight = open ? content.scrollHeight + 'px' : '0';
       arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
       if (!open) content.style.maxHeight = '0';
