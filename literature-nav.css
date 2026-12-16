@@ -69,3 +69,8 @@ html[data-theme=dark] header.header {
     font-size: 14px;
   }
 }
+
+/* Hide old literature sub-navigation */
+.lit-subnav {
+  display: none !important;
+}

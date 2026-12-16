@@ -1,58 +1,68 @@
-// Literature page sub-navigation: paper / PDF / audio
+// Literature page: accordion sections (no top nav)
 (function () {
   function init() {
-    // Skip on Новичку page
-    if (location.search.includes('page=newcomer') || (document.querySelector('h1') && document.querySelector('h1').textContent.trim() === 'Новичку')) return;
+    // Only on literature page
+    if (!location.search.includes('page=literature') && !(document.querySelector('h1') && /литератур/i.test(document.querySelector('h1').textContent))) return;
+
     const page = document.querySelector('.lit-page');
-    if (!page || page.dataset.navAdded) return;
+    if (!page || page.dataset.accordionAdded) return;
 
     const blocks = Array.from(page.querySelectorAll('.lit-block'));
-    if (blocks.length < 2) return;
-
-    const labels = blocks.map((block, i) => {
-      const h = block.querySelector('h2, .subhead');
-      return (h && h.textContent.trim()) || ['Бумажные', 'PDF', 'Аудио'][i] || 'Раздел';
-    });
+    if (!blocks.length) return;
 
     blocks.forEach((block, i) => {
-      if (!block.id) block.id = 'lit-block-' + i;
-    });
+      const heading = block.querySelector('h2, .subhead');
+      if (!heading || heading.dataset.toggleReady) return;
 
-    const nav = document.createElement('nav');
-    nav.className = 'lit-subnav';
-    nav.setAttribute('aria-label', 'Разделы литературы');
+      heading.dataset.toggleReady = '1';
+      heading.style.cursor = 'pointer';
+      heading.style.userSelect = 'none';
+      heading.style.display = 'flex';
+      heading.style.alignItems = 'center';
+      heading.style.justifyContent = 'space-between';
 
-    labels.forEach((label, i) => {
-      const btn = document.createElement('a');
-      btn.href = '#' + blocks[i].id;
-      btn.className = 'lit-subnav-btn';
-      btn.textContent = label;
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const target = document.getElementById(blocks[i].id);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          nav.querySelectorAll('.lit-subnav-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
+      const arrow = document.createElement('span');
+      arrow.textContent = '▼';
+      arrow.style.fontSize = '14px';
+      arrow.style.transition = 'transform .2s';
+      heading.appendChild(arrow);
+
+      // Wrap content after heading
+      const content = document.createElement('div');
+      content.className = 'lit-block-content';
+      content.style.overflow = 'hidden';
+      content.style.transition = 'max-height .25s ease';
+      let node = heading.nextSibling;
+      while (node) {
+        const next = node.nextSibling;
+        content.appendChild(node);
+        node = next;
+      }
+      block.appendChild(content);
+
+      // Start collapsed except first
+      const open = i === 0;
+      content.style.maxHeight = open ? content.scrollHeight + 'px' : '0';
+      arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
+      if (!open) content.style.maxHeight = '0';
+
+      heading.addEventListener('click', () => {
+        const isOpen = content.style.maxHeight !== '0px' && content.style.maxHeight !== '0';
+        if (isOpen) {
+          content.style.maxHeight = '0';
+          arrow.style.transform = 'rotate(-90deg)';
+        } else {
+          content.style.maxHeight = content.scrollHeight + 'px';
+          arrow.style.transform = 'rotate(0deg)';
         }
       });
-      nav.appendChild(btn);
     });
 
-    const intro = page.querySelector('.page-intro');
-    const h1 = page.querySelector('h1');
-    const insertAfter = intro || h1;
-    if (insertAfter) {
-      insertAfter.parentNode.insertBefore(nav, insertAfter.nextSibling);
-    } else {
-      page.insertBefore(nav, page.firstChild);
-    }
-
-    page.dataset.navAdded = '1';
+    page.dataset.accordionAdded = '1';
   }
 
   function tryInit() {
-    if (document.querySelector('.lit-page') && !document.querySelector('.lit-page').dataset.navAdded) {
+    if (document.querySelector('.lit-page') && !document.querySelector('.lit-page').dataset.accordionAdded) {
       init();
     }
   }
