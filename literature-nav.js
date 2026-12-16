@@ -218,6 +218,17 @@
     audio.controls = true;
     audio.preload = 'metadata';
 
+    if ('mediaSession' in navigator) {
+      const title = audio.closest('.lit-block')?.querySelector('h2, .subhead')?.textContent?.trim() || 'Аудиокнига';
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title,
+        artist: 'Mayday — Анонимные Наркоманы',
+        artwork: [
+          { src: './mayday-logo-black.png', sizes: '512x512', type: 'image/png' }
+        ]
+      });
+    }
+
     const src = audio.currentSrc || audio.src;
     if (!src) return;
 
