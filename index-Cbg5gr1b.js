@@ -10708,7 +10708,7 @@ function Location({ data, lang }) {
 			className: "map-frame",
 			children: show ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("iframe", {
 				title: localText(labels.location, lang) || t.location,
-				src: "https://maps.google.com/maps?q=" + encodeURIComponent(query) + "&hl=" + lang + "&z=16&output=embed&iwloc=near",
+				src: "https://maps.google.com/maps?q=50.4445,30.5135&hl=" + lang + "&z=16&output=embed",
 				loading: "eager",
 				referrerPolicy: "no-referrer-when-downgrade",
 				allowFullScreen: true
