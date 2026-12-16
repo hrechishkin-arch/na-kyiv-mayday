@@ -451,6 +451,12 @@
         const open = list.style.display !== 'none';
         list.style.display = open ? 'none' : 'block';
         header.querySelector('.abh-arrow').textContent = open ? '▶' : '▼';
+        // Expand parent accordion so content is visible
+        const parent = block.querySelector('.lit-block-content');
+        if (parent) {
+          parent.style.maxHeight = 'none';
+          parent.style.overflow = 'visible';
+        }
       });
 
       group.appendChild(header);
