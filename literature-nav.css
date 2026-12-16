@@ -74,3 +74,27 @@ html[data-theme=dark] header.header {
 .lit-subnav {
   display: none !important;
 }
+
+/* Literature download + read buttons */
+.lit-block .download-button,
+.lit-block .read-button {
+  background: #000 !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  padding: 10px 16px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  font-size: 14px;
+}
+html[data-theme=dark] .lit-block .download-button,
+html[data-theme=dark] .lit-block .read-button {
+  background: #fff !important;
+  color: #111 !important;
+}
+.lit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}

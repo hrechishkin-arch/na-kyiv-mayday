@@ -123,3 +123,63 @@
   }
   new MutationObserver(hookAudioDownloads).observe(document.body, { childList: true, subtree: true });
 })();
+
+
+// Add "Читать" button next to download buttons in literature
+(function () {
+  function addReadButtons() {
+    if (!location.search.includes('page=literature')) return;
+    document.querySelectorAll('.lit-block .download-button').forEach(btn => {
+      if (btn.dataset.readAdded) return;
+      btn.dataset.readAdded = '1';
+      const text = (btn.textContent || '').trim();
+      const isAudio = /аудио/i.test(text);
+      const label = isAudio ? 'Слушать' : 'Читать';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'lit-actions';
+      btn.parentNode.insertBefore(wrap, btn);
+      wrap.appendChild(btn);
+
+      const readBtn = document.createElement('button');
+      readBtn.type = 'button';
+      readBtn.className = 'read-button';
+      readBtn.textContent = label;
+      readBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        // For audio use the player src; for PDF trigger the same download flow but open instead
+        if (isAudio) {
+          const block = btn.closest('.lit-block');
+          const audio = block?.querySelector('audio');
+          if (audio && audio.src) {
+            window.open(audio.src, '_blank');
+            return;
+          }
+        }
+        // For PDF: temporarily hijack the download to open in new tab
+        const origCreate = document.createElement.bind(document);
+        let opened = false;
+        const origAnchorClick = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () {
+          if (!opened && this.href && (this.href.startsWith('blob:') || this.href.includes('supabase'))) {
+            opened = true;
+            window.open(this.href, '_blank');
+            HTMLAnchorElement.prototype.click = origAnchorClick;
+            return;
+          }
+          return origAnchorClick.apply(this, arguments);
+        };
+        btn.click();
+        setTimeout(() => { HTMLAnchorElement.prototype.click = origAnchorClick; }, 3000);
+      });
+      wrap.appendChild(readBtn);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addReadButtons);
+  } else {
+    addReadButtons();
+  }
+  new MutationObserver(addReadButtons).observe(document.body, { childList: true, subtree: true });
+})();
