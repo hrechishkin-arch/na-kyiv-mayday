@@ -525,3 +525,14 @@ a.shop-order.mko-contact{
   position:relative;
   z-index:1;
 }
+
+/* Hide Google Maps "Open in Maps" badge at bottom of embed */
+.map-frame {
+  overflow: hidden !important;
+  position: relative;
+}
+.map-frame iframe {
+  height: calc(100% + 50px) !important;
+  margin-bottom: -50px !important;
+  pointer-events: auto;
+}
