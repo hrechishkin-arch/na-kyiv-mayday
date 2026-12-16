@@ -32948,13 +32948,23 @@ async function validateFile(file, kind) {
 async function downloadMaterial(id) {
 	const db = client(), row = checked(await db.from("mayday_materials").select("object_key,title").eq("id", id).single());
 	if (!row) throw Error("unavailable");
-	if (/^https?:\/\//.test(row.object_key||"") || /\.(mp3|m4a|aac|ogg|oga)$/i.test(row.object_key||"")) {
-		const url = /^https?:\/\//.test(row.object_key||"") ? row.object_key : db.storage.from("mayday-images").getPublicUrl(row.object_key).data.publicUrl;
+	if (/^https?:\/\//.test(row.object_key||"")) {
+		const anchor = document.createElement("a");
+		anchor.href = row.object_key;
+		anchor.download = row.title.replace(/[<>:"/\\|?*]/g, "_");
+		anchor.target = "_blank";
+		anchor.click();
+		return;
+	}
+	if (/\.(mp3|m4a|aac|ogg|oga)$/i.test(row.object_key||"")) {
+		const blob = checked(await db.storage.from("mayday-images").download(row.object_key));
+		if (!blob) throw Error("unavailable");
+		const url = URL.createObjectURL(blob);
 		const anchor = document.createElement("a");
 		anchor.href = url;
 		anchor.download = row.title.replace(/[<>:"/\\|?*]/g, "_") + (row.object_key.match(/\.[a-z0-9]+$/i)||[".mp3"])[0];
-		anchor.target = "_blank";
 		anchor.click();
+		setTimeout(() => URL.revokeObjectURL(url), 6e4);
 		return;
 	}
 	const blob = checked(await db.storage.from("mayday-pdfs").download(row.object_key));
