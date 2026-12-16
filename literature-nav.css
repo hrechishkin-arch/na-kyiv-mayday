@@ -188,3 +188,40 @@ audio {
     margin-left: auto;
   }
 }
+
+/* Stable mobile layout for literature book rows */
+@media (max-width: 760px) {
+  .lit-block .resource-link {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .lit-block .resource-link > svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+  .lit-block .resource-link > div:first-of-type {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+  .lit-block .resource-link > div:last-child,
+  .lit-block .resource-link .lit-actions {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  .lit-block .resource-link .download-button,
+  .lit-block .resource-link .read-button {
+    width: 100px !important;
+    min-width: 100px !important;
+    padding: 7px 0 !important;
+    font-size: 13px !important;
+    text-align: center !important;
+  }
+}
