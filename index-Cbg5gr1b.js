@@ -10708,7 +10708,7 @@ function Location({ data, lang }) {
 			className: "map-frame",
 			children: show ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("iframe", {
 				title: localText(labels.location, lang) || t.location,
-				src: "https://maps.google.com/maps?q=50.443954,30.523799&hl=" + lang + "&z=17&output=embed",
+				src: "https://www.google.com/maps?q=" + encodeURIComponent(query) + "&output=embed&hl=" + lang,
 				loading: "eager",
 				referrerPolicy: "no-referrer-when-downgrade",
 				allowFullScreen: true
@@ -35490,7 +35490,7 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 						((settings.newcomerPdfs)||[]).length ? ((settings.newcomerPdfs)||[]).map((b) => (0, import_jsx_runtime.jsxs)("div", { className: "lit-block newcomer-card", children: [(0, import_jsx_runtime.jsxs)("div", { className: "resource-link", children: [
 							(0, import_jsx_runtime.jsx)(BookOpen, {}),
 							(0, import_jsx_runtime.jsxs)("div", { children: [(0, import_jsx_runtime.jsx)("h2", { children: b.title })] }),
-							(0, import_jsx_runtime.jsx)("button", { className: "download-button", type: "button", onClick: async () => { try { const blob = checked(await client().storage.from("mayday-pdfs").download(b.object_key)); const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.target="_blank"; a.download=(b.title||"booklet")+".pdf"; a.click(); } catch(e){} }, children: t.download || (lang==="uk"?"Відкрити PDF":lang==="en"?"Open PDF":"Открыть PDF") })
+							(0, import_jsx_runtime.jsx)("button", { className: "download-button", type: "button", onClick: async () => { try { const blob = checked(await client().storage.from("mayday-pdfs").download(b.object_key)); const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=(b.title||"booklet")+".pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); } catch(e){} }, children: t.download || (lang==="uk"?"Відкрити PDF":lang==="en"?"Open PDF":"Открыть PDF") })
 						] })] }, b.id)) : (0, import_jsx_runtime.jsx)("p", { className: "muted", children: lang==="uk"?"Буклети з’являться тут.":lang==="en"?"Booklets will appear here.":"Буклеты появятся здесь." })
 					] }),
 

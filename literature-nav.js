@@ -155,7 +155,7 @@
         HTMLAnchorElement.prototype.click = function () {
           if (!opened && this.href) {
             opened = true;
-            window.open(this.href, '_blank');
+            if (/iPhone|iPad|Android/i.test(navigator.userAgent)) { this.target='_self'; HTMLAnchorElement.prototype.click = orig; return orig.apply(this, arguments); } window.open(this.href, '_blank');
             HTMLAnchorElement.prototype.click = orig;
             return;
           }
