@@ -124,17 +124,23 @@ html[data-theme=dark] .lit-actions .read-button {
     word-break: normal !important;
   }
   .lit-actions,
-  .lit-block .lit-actions,
-  .lit-block div:has(.download-button),
-  .lit-block div:has(.read-button) {
+  .lit-block .lit-actions {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-end !important;
-    justify-content: flex-end !important;
-    width: 100% !important;
+    width: auto !important;
     margin-left: auto !important;
     margin-right: 0 !important;
     gap: 6px !important;
+  }
+  /* Keep titles on the left */
+  .lit-block h2,
+  .lit-block .subhead,
+  .product-card h2,
+  .newcomer-card h2 {
+    text-align: left !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
   }
   .lit-actions .download-button,
   .lit-actions .read-button,
