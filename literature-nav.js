@@ -88,16 +88,31 @@
       const audio = block?.querySelector('audio');
       if (!audio || !audio.src) return;
       btn.dataset.audioHooked = '1';
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const a = document.createElement('a');
-        a.href = audio.src;
-        a.download = (audio.src.split('/').pop() || 'audio.mp3').split('?')[0];
-        a.target = '_blank';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        const filename = (audio.src.split('/').pop() || 'audio.mp3').split('?')[0];
+        try {
+          const res = await fetch(audio.src);
+          if (!res.ok) throw new Error('fetch failed');
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (err) {
+          // fallback
+          const a = document.createElement('a');
+          a.href = audio.src;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
       }, true);
     });
   }
