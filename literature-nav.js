@@ -328,3 +328,61 @@
   else fixNewcomer();
   new MutationObserver(fixNewcomer).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Custom audiobook player UI
+(function () {
+  function makePlayer(audio) {
+    if (audio.dataset.customPlayer) return;
+    audio.dataset.customPlayer = '1';
+    audio.controls = false;
+    audio.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-player';
+    wrap.innerHTML = `
+      <button type="button" class="cp-play" aria-label="Play">▶</button>
+      <div class="cp-bar"><div class="cp-progress"></div></div>
+      <span class="cp-time">0:00</span>
+    `;
+    audio.parentNode.insertBefore(wrap, audio.nextSibling);
+
+    const playBtn = wrap.querySelector('.cp-play');
+    const bar = wrap.querySelector('.cp-bar');
+    const progress = wrap.querySelector('.cp-progress');
+    const timeEl = wrap.querySelector('.cp-time');
+
+    function fmt(s) {
+      if (!isFinite(s)) return '0:00';
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return m + ':' + String(sec).padStart(2, '0');
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) audio.play();
+      else audio.pause();
+    });
+
+    audio.addEventListener('play', () => { playBtn.textContent = '⏸'; });
+    audio.addEventListener('pause', () => { playBtn.textContent = '▶'; });
+
+    audio.addEventListener('timeupdate', () => {
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      progress.style.width = pct + '%';
+      timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+    });
+
+    bar.addEventListener('click', (e) => {
+      const rect = bar.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      if (audio.duration) audio.currentTime = ratio * audio.duration;
+    });
+  }
+
+  function scan() {
+    document.querySelectorAll('.lit-block audio').forEach(makePlayer);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
+  else scan();
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+})();
