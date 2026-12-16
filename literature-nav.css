@@ -111,24 +111,33 @@ html[data-theme=dark] .lit-actions .read-button {
   margin-top: 8px;
 }
 
-/* Mobile: keep literature titles on one line where possible */
+/* Mobile: titles can wrap a bit, buttons stacked */
 @media (max-width: 760px) {
   .lit-block h2,
   .lit-block .subhead,
   .product-card h2,
   .newcomer-card h2,
-  .lit-block article h2,
-  .lit-block .manage-row h2 {
-    font-size: 16px !important;
-    line-height: 1.25 !important;
-    white-space: nowrap !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .lit-block article h2 {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
     word-break: normal !important;
+    overflow-wrap: break-word;
   }
-  .lit-block .product-card,
-  .lit-block article {
-    min-width: 0;
+  .lit-actions,
+  .lit-block .lit-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 6px !important;
+  }
+  .lit-actions .download-button,
+  .lit-actions .read-button,
+  .lit-block .download-button,
+  .lit-block .read-button {
+    width: 100% !important;
+    text-align: center;
+    margin: 0 !important;
   }
 }
 
