@@ -130,7 +130,7 @@
   function addReadButtons() {
     const isNewcomer = location.search.includes('page=newcomer');
     const isLiterature = location.search.includes('page=literature');
-    if (!isLiterature) return; // skip newcomer — keep original buttons working
+    if (!isNewcomer && !isLiterature) return;
 
     document.querySelectorAll('.lit-block .download-button').forEach(btn => {
       if (btn.dataset.readAdded) return;
@@ -274,60 +274,6 @@
   });
 })();
 
-
-// Newcomer: fix download buttons using the same storage client as literature
-(function () {
-  function fixNewcomer() {
-    if (!location.search.includes('page=newcomer')) return;
-    document.querySelectorAll('.newcomer-card .download-button').forEach(btn => {
-      if (btn.dataset.novFixed) return;
-      btn.dataset.novFixed = '1';
-      const card = btn.closest('.newcomer-card');
-      const title = card?.querySelector('h2')?.textContent?.trim() || 'book';
-      // Clone to remove broken listeners, then re-attach a working one
-      const fresh = btn.cloneNode(true);
-      btn.parentNode.replaceChild(fresh, btn);
-      fresh.addEventListener('click', async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        fresh.textContent = '...';
-        try {
-          // Use the global supabase client if available, otherwise fetch via REST
-          const key = {
-            'Базовый текст': 'ddf45d59-b895-4b8c-bce6-696811319609.pdf',
-            'Ознакомительное руководство АН': 'ed936afb-f203-465a-9ff9-02c91c000508.pdf',
-            'Буклет новичку': '54b4f570-5ccd-4752-a034-dd2175882d28.pdf',
-            'Белый буклет АН': 'a643cf09-7197-425c-adf5-732ac895a205.pdf'
-          }[title];
-          if (!key) throw new Error('no key');
-          const url = 'https://uxrdbkdvlxvfpqhpwqnz.supabase.co/storage/v1/object/authenticated/mayday-pdfs/' + key;
-          const res = await fetch(url, {
-            headers: {
-              'apikey': 'sb_publishable_REEIJ0K1LPvBwZ_tu-9w7Q_sBQENfmx',
-              'Authorization': 'Bearer sb_publishable_REEIJ0K1LPvBwZ_tu-9w7Q_sBQENfmx'
-            }
-          });
-          if (!res.ok) throw new Error('http ' + res.status);
-          const blob = await res.blob();
-          const obj = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = obj;
-          a.download = title + '.pdf';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(obj), 60000);
-        } catch (err) {
-          alert('Не удалось скачать: ' + err.message);
-        }
-        fresh.textContent = 'Скачать PDF';
-      });
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixNewcomer);
-  else fixNewcomer();
-  new MutationObserver(fixNewcomer).observe(document.body, { childList: true, subtree: true });
-})();
 
 // Full audiobook player
 (function () {
