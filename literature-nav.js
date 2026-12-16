@@ -1,6 +1,8 @@
 // Literature page sub-navigation: paper / PDF / audio
 (function () {
   function init() {
+    // Skip on Новичку page
+    if (location.search.includes('page=newcomer') || (document.querySelector('h1') && document.querySelector('h1').textContent.trim() === 'Новичку')) return;
     const page = document.querySelector('.lit-page');
     if (!page || page.dataset.navAdded) return;
 
