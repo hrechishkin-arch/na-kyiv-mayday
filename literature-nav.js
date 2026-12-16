@@ -125,55 +125,76 @@
 })();
 
 
-// Add "Читать" button next to download buttons in literature
+// Add "Читать" button next to download buttons
 (function () {
   function addReadButtons() {
-    if (!location.search.includes('page=literature') && !location.search.includes('page=newcomer')) return;
+    const isNewcomer = location.search.includes('page=newcomer');
+    const isLiterature = location.search.includes('page=literature');
+    if (!isNewcomer && !isLiterature) return;
+
     document.querySelectorAll('.lit-block .download-button').forEach(btn => {
       if (btn.dataset.readAdded) return;
-      btn.dataset.readAdded = '1';
       const text = (btn.textContent || '').trim();
-      const isAudio = /аудио/i.test(text);
-      if (isAudio) {
+      if (/аудио/i.test(text)) {
         btn.dataset.readAdded = '1';
-        return; // no Listen button, just the player
+        return;
       }
-      const label = 'Читать';
+      btn.dataset.readAdded = '1';
 
-      const wrap = document.createElement('div');
-      wrap.className = 'lit-actions';
-      btn.parentNode.insertBefore(wrap, btn);
-      wrap.appendChild(btn);
-
+      // Create read button without moving the download button
       const readBtn = document.createElement('button');
       readBtn.type = 'button';
       readBtn.className = 'read-button';
-      readBtn.textContent = label;
-      readBtn.addEventListener('click', async (e) => {
+      readBtn.textContent = 'Читать';
+      readBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // For PDF: temporarily hijack the download to open in new tab
+        // Trigger the download button and intercept the created link to open instead
         let opened = false;
-        const origAnchorClick = HTMLAnchorElement.prototype.click;
+        const orig = HTMLAnchorElement.prototype.click;
         HTMLAnchorElement.prototype.click = function () {
-          if (!opened && this.href && (this.href.startsWith('blob:') || this.href.includes('supabase'))) {
+          if (!opened && this.href) {
             opened = true;
             window.open(this.href, '_blank');
-            HTMLAnchorElement.prototype.click = origAnchorClick;
+            HTMLAnchorElement.prototype.click = orig;
             return;
           }
-          return origAnchorClick.apply(this, arguments);
+          return orig.apply(this, arguments);
         };
         btn.click();
-        setTimeout(() => { HTMLAnchorElement.prototype.click = origAnchorClick; }, 3000);
+        setTimeout(() => { HTMLAnchorElement.prototype.click = orig; }, 2500);
       });
-      wrap.appendChild(readBtn);
+
+      // Insert read button right after download button
+      if (btn.nextSibling) {
+        btn.parentNode.insertBefore(readBtn, btn.nextSibling);
+      } else {
+        btn.parentNode.appendChild(readBtn);
+      }
+
+      // Wrap both in a flex container if not already
+      if (!btn.parentNode.classList.contains('lit-actions')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'lit-actions';
+        btn.parentNode.insertBefore(wrap, btn);
+        wrap.appendChild(btn);
+        wrap.appendChild(readBtn);
+      }
     });
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', addReadButtons);
-  } else {
+
+  function init() {
     addReadButtons();
   }
-  new MutationObserver(addReadButtons).observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  // Light observer — only run if new buttons appear
+  let timer;
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(addReadButtons, 300);
+  }).observe(document.body, { childList: true, subtree: true });
 })();
