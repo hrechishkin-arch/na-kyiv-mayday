@@ -526,58 +526,44 @@ a.shop-order.mko-contact{
   z-index:1;
 }
 
-/* Hide Google Maps place info card ("Открыть в Картах") */
+
+/* Map: hide Google info card with overlay, keep map straight */
 .map-frame {
   overflow: hidden !important;
   position: relative;
+  background: #e9ede5;
 }
 .map-frame iframe {
-  height: calc(100% + 180px) !important;
-  margin-top: -130px !important;
-  margin-bottom: -50px !important;
-  pointer-events: auto;
-}
-.map-frame::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 0;
-  z-index: 2;
-  pointer-events: none;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  border: 0;
+  display: block;
 }
 .map-frame::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 28px;
-  background: var(--background, #f6f5f2);
-  pointer-events: none;
+  left: 8px;
+  top: 8px;
+  width: 280px;
+  height: 72px;
+  background: #fff;
+  border-radius: 8px;
   z-index: 2;
-  border-radius: 0 0 16px 16px;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
 }
 html[data-theme=dark] .map-frame::after {
-  background: #121416;
+  background: #1a1d22;
 }
-
-
-/* mobile: no crop, normal map to avoid black areas */
 @media (max-width: 760px) {
   .map-frame {
-    height: 300px !important;
-    overflow: hidden;
+    height: 280px !important;
   }
-  .map-frame iframe {
-    height: 100% !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    width: 100% !important;
-  }
-  .map-frame::after,
-  .map-frame::before {
-    display: none !important;
+  .map-frame::after {
+    width: 220px;
+    height: 56px;
+    left: 6px;
+    top: 6px;
   }
 }
