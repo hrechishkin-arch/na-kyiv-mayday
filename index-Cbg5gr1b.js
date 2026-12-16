@@ -32957,7 +32957,7 @@ async function downloadMaterial(id) {
 		anchor.click();
 		return;
 	}
-	const blob = checked(await db.storage.from(bucket).download(row.object_key));
+	const blob = checked(await db.storage.from("mayday-pdfs").download(row.object_key));
 	if (!blob) throw Error("unavailable");
 	const url = URL.createObjectURL(blob), anchor = document.createElement("a");
 	anchor.href = url;
