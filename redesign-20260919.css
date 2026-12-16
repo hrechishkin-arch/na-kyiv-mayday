@@ -532,7 +532,22 @@ a.shop-order.mko-contact{
   position: relative;
 }
 .map-frame iframe {
-  height: calc(100% + 50px) !important;
-  margin-bottom: -50px !important;
+  height: calc(100% + 80px) !important;
+  margin-bottom: -80px !important;
   pointer-events: auto;
+}
+.map-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42px;
+  background: var(--background, #f6f5f2);
+  pointer-events: none;
+  z-index: 2;
+  border-radius: 0 0 16px 16px;
+}
+html[data-theme=dark] .map-frame::after {
+  background: #121416;
 }
