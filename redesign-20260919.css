@@ -526,15 +526,26 @@ a.shop-order.mko-contact{
   z-index:1;
 }
 
-/* Hide Google Maps "Open in Maps" badge at bottom of embed */
+/* Hide Google Maps place info card ("Открыть в Картах") */
 .map-frame {
   overflow: hidden !important;
   position: relative;
 }
 .map-frame iframe {
-  height: calc(100% + 80px) !important;
-  margin-bottom: -80px !important;
+  height: calc(100% + 140px) !important;
+  margin-top: -90px !important;
+  margin-bottom: -50px !important;
   pointer-events: auto;
+}
+.map-frame::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
 }
 .map-frame::after {
   content: "";
@@ -542,7 +553,7 @@ a.shop-order.mko-contact{
   left: 0;
   right: 0;
   bottom: 0;
-  height: 42px;
+  height: 28px;
   background: var(--background, #f6f5f2);
   pointer-events: none;
   z-index: 2;
