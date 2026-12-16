@@ -420,3 +420,69 @@
   else tryGroup();
   new MutationObserver(tryGroup).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Newcomer mobile download fix
+(function () {
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (!isMobile) return;
+
+  const KEYS = {
+    'Базовый текст': 'ddf45d59-b895-4b8c-bce6-696811319609.pdf',
+    'Ознакомительное руководство АН': 'ed936afb-f203-465a-9ff9-02c91c000508.pdf',
+    'Буклет новичку': '54b4f570-5ccd-4752-a034-dd2175882d28.pdf',
+    'Белый буклет АН': 'a643cf09-7197-425c-adf5-732ac895a205.pdf'
+  };
+
+  function hook() {
+    if (!location.search.includes('page=newcomer')) return;
+    document.querySelectorAll('.newcomer-card').forEach(card => {
+      const title = card.querySelector('h2')?.textContent?.trim();
+      const key = KEYS[title];
+      if (!key) return;
+      const dl = card.querySelector('.download-button');
+      if (!dl || dl.dataset.mobFixed) return;
+      dl.dataset.mobFixed = '1';
+
+      dl.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const orig = dl.textContent;
+        dl.textContent = '...';
+        try {
+          // Use the same supabase storage the page uses
+          const supabaseUrl = 'https://uxrdbkdvlxvfpqhpwqnz.supabase.co';
+          const anonKey = 'sb_publishable_REEIJ0K1LPvBwZ_tu-9w7Q_sBQENfmx';
+          const res = await fetch(supabaseUrl + '/storage/v1/object/mayday-pdfs/' + key, {
+            headers: {
+              'apikey': anonKey,
+              'Authorization': 'Bearer ' + anonKey
+            }
+          });
+          if (!res.ok) throw new Error('status ' + res.status);
+          const blob = await res.blob();
+          const file = new File([blob], title + '.pdf', { type: 'application/pdf' });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: title });
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = title + '.pdf';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+          }
+        } catch (err) {
+          // fallback: open public-style url
+          window.open('https://uxrdbkdvlxvfpqhpwqnz.supabase.co/storage/v1/object/public/mayday-pdfs/' + key, '_blank');
+        }
+        dl.textContent = orig;
+      }, true);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  else hook();
+  new MutationObserver(hook).observe(document.body, { childList: true, subtree: true });
+})();
