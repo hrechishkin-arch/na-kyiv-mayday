@@ -134,7 +134,11 @@
       btn.dataset.readAdded = '1';
       const text = (btn.textContent || '').trim();
       const isAudio = /аудио/i.test(text);
-      const label = isAudio ? 'Слушать' : 'Читать';
+      if (isAudio) {
+        btn.dataset.readAdded = '1';
+        return; // no Listen button, just the player
+      }
+      const label = 'Читать';
 
       const wrap = document.createElement('div');
       wrap.className = 'lit-actions';
@@ -148,18 +152,7 @@
       readBtn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // For audio use the player src; for PDF trigger the same download flow but open instead
-        if (isAudio) {
-          const block = btn.closest('.lit-block');
-          const audio = block?.querySelector('audio');
-          if (audio) {
-            audio.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            audio.play().catch(() => {});
-            return;
-          }
-        }
         // For PDF: temporarily hijack the download to open in new tab
-        const origCreate = document.createElement.bind(document);
         let opened = false;
         const origAnchorClick = HTMLAnchorElement.prototype.click;
         HTMLAnchorElement.prototype.click = function () {

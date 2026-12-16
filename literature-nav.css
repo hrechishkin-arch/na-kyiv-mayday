@@ -128,3 +128,19 @@ html[data-theme=dark] .lit-actions .read-button {
     min-width: 0;
   }
 }
+
+/* Make audio player visible */
+.lit-block audio,
+audio {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 8px 0 12px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+@media (max-width: 760px) {
+  .lit-block audio {
+    height: 40px;
+  }
+}
