@@ -564,17 +564,20 @@ html[data-theme=dark] .map-frame::after {
 }
 
 
-/* mobile map crop — milder so no black bars */
+/* mobile: no crop, normal map to avoid black areas */
 @media (max-width: 760px) {
   .map-frame {
-    height: 320px !important;
+    height: 300px !important;
+    overflow: hidden;
   }
   .map-frame iframe {
-    height: calc(100% + 70px) !important;
-    margin-top: -40px !important;
-    margin-bottom: -30px !important;
+    height: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    width: 100% !important;
   }
-  .map-frame::after {
-    height: 20px;
+  .map-frame::after,
+  .map-frame::before {
+    display: none !important;
   }
 }
