@@ -329,54 +329,69 @@
   new MutationObserver(fixNewcomer).observe(document.body, { childList: true, subtree: true });
 })();
 
-// Custom audiobook player UI
+// Full audiobook player
 (function () {
   function makePlayer(audio) {
-    if (audio.dataset.customPlayer) return;
-    audio.dataset.customPlayer = '1';
+    if (audio.dataset.fullPlayer) return;
+    audio.dataset.fullPlayer = '1';
     audio.controls = false;
-    audio.style.display = 'none';
+    audio.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;';
 
     const wrap = document.createElement('div');
-    wrap.className = 'custom-player';
+    wrap.className = 'full-player';
     wrap.innerHTML = `
-      <button type="button" class="cp-play" aria-label="Play">▶</button>
-      <div class="cp-bar"><div class="cp-progress"></div></div>
-      <span class="cp-time">0:00</span>
+      <button type="button" class="fp-play">▶</button>
+      <input type="range" class="fp-seek" min="0" max="100" value="0" step="0.1">
+      <span class="fp-time">0:00</span>
+      <button type="button" class="fp-mute">🔊</button>
+      <input type="range" class="fp-vol" min="0" max="1" value="1" step="0.05">
     `;
     audio.parentNode.insertBefore(wrap, audio.nextSibling);
 
-    const playBtn = wrap.querySelector('.cp-play');
-    const bar = wrap.querySelector('.cp-bar');
-    const progress = wrap.querySelector('.cp-progress');
-    const timeEl = wrap.querySelector('.cp-time');
+    const playBtn = wrap.querySelector('.fp-play');
+    const seek = wrap.querySelector('.fp-seek');
+    const timeEl = wrap.querySelector('.fp-time');
+    const muteBtn = wrap.querySelector('.fp-mute');
+    const vol = wrap.querySelector('.fp-vol');
 
     function fmt(s) {
-      if (!isFinite(s)) return '0:00';
+      if (!isFinite(s) || s < 0) return '0:00';
       const m = Math.floor(s / 60);
       const sec = Math.floor(s % 60);
       return m + ':' + String(sec).padStart(2, '0');
     }
 
-    playBtn.addEventListener('click', () => {
-      if (audio.paused) audio.play();
-      else audio.pause();
-    });
+    playBtn.onclick = () => {
+      if (audio.paused) {
+        audio.play().catch(err => console.warn('play failed', err));
+      } else {
+        audio.pause();
+      }
+    };
+    audio.onplay = () => { playBtn.textContent = '⏸'; };
+    audio.onpause = () => { playBtn.textContent = '▶'; };
 
-    audio.addEventListener('play', () => { playBtn.textContent = '⏸'; });
-    audio.addEventListener('pause', () => { playBtn.textContent = '▶'; });
-
-    audio.addEventListener('timeupdate', () => {
-      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
-      progress.style.width = pct + '%';
+    audio.ontimeupdate = () => {
+      if (!audio.duration) return;
+      seek.value = (audio.currentTime / audio.duration) * 100;
       timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
-    });
+    };
+    audio.onloadedmetadata = () => {
+      timeEl.textContent = '0:00 / ' + fmt(audio.duration);
+    };
 
-    bar.addEventListener('click', (e) => {
-      const rect = bar.getBoundingClientRect();
-      const ratio = (e.clientX - rect.left) / rect.width;
-      if (audio.duration) audio.currentTime = ratio * audio.duration;
-    });
+    seek.oninput = () => {
+      if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
+    };
+
+    vol.oninput = () => {
+      audio.volume = vol.value;
+      muteBtn.textContent = audio.volume === 0 ? '🔇' : '🔊';
+    };
+    muteBtn.onclick = () => {
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+    };
   }
 
   function scan() {

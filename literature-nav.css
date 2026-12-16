@@ -393,3 +393,71 @@ html[data-theme=dark] .cp-progress {
 html[data-theme=dark] .cp-time {
   color: #aaa;
 }
+
+/* Full audiobook player */
+.full-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  background: #f2f2f2;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+html[data-theme=dark] .full-player {
+  background: #252a33;
+}
+.fp-play, .fp-mute {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html[data-theme=dark] .fp-play,
+html[data-theme=dark] .fp-mute {
+  background: #c9d6e6;
+  color: #131a23;
+}
+.fp-seek {
+  flex: 1;
+  height: 6px;
+  accent-color: #111;
+  cursor: pointer;
+}
+html[data-theme=dark] .fp-seek {
+  accent-color: #c9d6e6;
+}
+.fp-vol {
+  width: 60px;
+  height: 6px;
+  accent-color: #111;
+  cursor: pointer;
+}
+html[data-theme=dark] .fp-vol {
+  accent-color: #c9d6e6;
+}
+.fp-time {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: #444;
+  min-width: 80px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme=dark] .fp-time {
+  color: #bbb;
+}
+@media (max-width: 760px) {
+  .fp-vol { width: 50px; }
+  .fp-time { min-width: 70px; font-size: 11px; }
+}
