@@ -458,6 +458,15 @@ html[data-theme=dark] .fp-time {
   color: #bbb;
 }
 @media (max-width: 760px) {
-  .fp-vol { width: 50px; }
-  .fp-time { min-width: 70px; font-size: 11px; }
+  .full-player {
+    gap: 6px;
+    padding: 8px 8px;
+    margin-right: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .fp-vol { width: 40px; }
+  .fp-time { min-width: 58px; font-size: 11px; }
+  .fp-play, .fp-mute { flex: 0 0 32px; width: 32px; height: 32px; font-size: 14px; }
+  .fp-seek { min-width: 40px; }
 }
