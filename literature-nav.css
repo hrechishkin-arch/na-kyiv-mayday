@@ -41,21 +41,21 @@ html[data-theme=dark] .lit-subnav-btn.active {
   color: #111;
 }
 
-/* Sticky header with languages and theme */
+/* Header: normal flow (no sticky) */
 header.header,
 .header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 100 !important;
+  position: relative !important;
+  top: auto !important;
+  z-index: 80 !important;
   background: var(--background, #f6f5f2) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 1px 0 rgba(0,0,0,.06);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 html[data-theme=dark] .header,
 html[data-theme=dark] header.header {
   background: #121416 !important;
-  box-shadow: 0 1px 0 rgba(255,255,255,.08);
+  box-shadow: none;
 }
 
 @media (max-width: 760px) {
