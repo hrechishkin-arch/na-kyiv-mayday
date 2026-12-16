@@ -144,3 +144,19 @@ audio {
     height: 40px;
   }
 }
+
+/* Mobile: align literature action buttons to the right */
+@media (max-width: 760px) {
+  .lit-block .lit-actions,
+  .lit-actions {
+    justify-content: flex-end !important;
+    margin-left: auto;
+    width: 100%;
+  }
+  .lit-block .download-button,
+  .lit-block .read-button,
+  .lit-actions .download-button,
+  .lit-actions .read-button {
+    margin-left: auto;
+  }
+}
