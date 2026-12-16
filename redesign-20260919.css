@@ -532,8 +532,8 @@ a.shop-order.mko-contact{
   position: relative;
 }
 .map-frame iframe {
-  height: calc(100% + 140px) !important;
-  margin-top: -90px !important;
+  height: calc(100% + 180px) !important;
+  margin-top: -130px !important;
   margin-bottom: -50px !important;
   pointer-events: auto;
 }
