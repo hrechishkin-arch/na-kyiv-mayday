@@ -128,7 +128,7 @@
 // Add "Читать" button next to download buttons in literature
 (function () {
   function addReadButtons() {
-    if (!location.search.includes('page=literature')) return;
+    if (!location.search.includes('page=literature') && !location.search.includes('page=newcomer')) return;
     document.querySelectorAll('.lit-block .download-button').forEach(btn => {
       if (btn.dataset.readAdded) return;
       btn.dataset.readAdded = '1';
