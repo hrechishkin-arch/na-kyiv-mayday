@@ -312,3 +312,20 @@ audio {
     padding-right: 0 !important;
   }
 }
+
+/* Audiobook player styles */
+.lit-block audio {
+  width: 100% !important;
+  margin: 10px 0 14px !important;
+  border-radius: 8px;
+  background: #f0f0f0;
+}
+html[data-theme=dark] .lit-block audio {
+  background: #1a1d22;
+  filter: invert(1) hue-rotate(180deg);
+}
+@media (max-width: 760px) {
+  .lit-block audio {
+    height: 48px !important;
+  }
+}

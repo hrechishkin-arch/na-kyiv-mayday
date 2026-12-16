@@ -198,3 +198,67 @@
     timer = setTimeout(addReadButtons, 300);
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Audiobook player: save and restore position
+(function () {
+  const KEY = 'mayday-audio-progress';
+
+  function getProgress() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+  }
+  function saveProgress(src, time) {
+    const p = getProgress();
+    p[src] = { time, saved: Date.now() };
+    localStorage.setItem(KEY, JSON.stringify(p));
+  }
+
+  function enhance(audio) {
+    if (audio.dataset.enhanced) return;
+    audio.dataset.enhanced = '1';
+    audio.controls = true;
+    audio.preload = 'metadata';
+
+    const src = audio.currentSrc || audio.src;
+    if (!src) return;
+
+    audio.addEventListener('loadedmetadata', () => {
+      const p = getProgress()[src];
+      if (p && p.time > 5 && p.time < audio.duration - 10) {
+        audio.currentTime = p.time;
+      }
+    });
+
+    let lastSave = 0;
+    audio.addEventListener('timeupdate', () => {
+      const now = Date.now();
+      if (now - lastSave > 3000) {
+        saveProgress(src, audio.currentTime);
+        lastSave = now;
+      }
+    });
+
+    audio.addEventListener('pause', () => saveProgress(src, audio.currentTime));
+    audio.addEventListener('ended', () => {
+      const p = getProgress();
+      delete p[src];
+      localStorage.setItem(KEY, JSON.stringify(p));
+    });
+  }
+
+  function scan() {
+    document.querySelectorAll('.lit-block audio').forEach(enhance);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scan);
+  } else {
+    scan();
+  }
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+
+  window.addEventListener('beforeunload', () => {
+    document.querySelectorAll('.lit-block audio').forEach(a => {
+      if (a.currentTime > 0) saveProgress(a.currentSrc || a.src, a.currentTime);
+    });
+  });
+})();
