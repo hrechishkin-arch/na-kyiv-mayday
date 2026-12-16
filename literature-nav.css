@@ -99,9 +99,10 @@ html[data-theme=dark] button.download-button,
 html[data-theme=dark] button.read-button,
 html[data-theme=dark] .lit-actions .download-button,
 html[data-theme=dark] .lit-actions .read-button {
-  background: #fff !important;
-  background-color: #fff !important;
-  color: #111 !important;
+  background: #c9d6e6 !important;
+  background-color: #c9d6e6 !important;
+  color: #131a23 !important;
+  border: 1px solid #c9d6e6 !important;
 }
 .lit-actions {
   display: flex;
