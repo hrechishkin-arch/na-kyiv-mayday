@@ -225,3 +225,39 @@ audio {
     text-align: center !important;
   }
 }
+
+/* Newcomer page: same mobile layout as literature */
+@media (max-width: 760px) {
+  .newcomer-card .resource-link,
+  .lit-block.newcomer-card .resource-link {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .newcomer-card .resource-link > div:first-of-type,
+  .newcomer-card h2 {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    text-align: left !important;
+    font-size: 16px !important;
+  }
+  .newcomer-card .lit-actions,
+  .newcomer-card .resource-link > div:last-child {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+  }
+  .newcomer-card .download-button,
+  .newcomer-card .read-button {
+    width: 110px !important;
+    min-width: 110px !important;
+    padding: 7px 0 !important;
+    font-size: 13px !important;
+    text-align: center !important;
+  }
+}
