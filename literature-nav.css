@@ -470,3 +470,41 @@ html[data-theme=dark] .fp-time {
   .fp-play, .fp-mute { flex: 0 0 32px; width: 32px; height: 32px; font-size: 14px; }
   .fp-seek { min-width: 40px; }
 }
+
+/* Audio book groups */
+.audio-book-group {
+  margin: 10px 0;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+html[data-theme=dark] .audio-book-group {
+  border-color: #30353e;
+}
+.audio-book-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: #f7f7f7;
+  border: 0;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+html[data-theme=dark] .audio-book-header {
+  background: #1e2228;
+  color: #edf0f4;
+}
+.audio-book-chapters {
+  padding: 8px 12px 12px;
+}
+.audio-book-chapters .resource-link {
+  margin: 8px 0;
+}
+.abh-arrow {
+  font-size: 12px;
+  opacity: 0.6;
+}

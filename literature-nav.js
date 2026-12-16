@@ -401,3 +401,70 @@
   else scan();
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Group audiobooks by book title
+(function () {
+  // Map of chapter title -> book name. Add more as books grow.
+  const BOOK_OF = {
+    'Кто такой зависимый': 'Базовый текст'
+  };
+
+  function groupAudios() {
+    if (!location.search.includes('page=literature')) return;
+    const block = Array.from(document.querySelectorAll('.lit-block')).find(b =>
+      /Аудио/i.test(b.querySelector('.subhead')?.textContent || '')
+    );
+    if (!block || block.dataset.grouped) return;
+
+    const content = block.querySelector('.lit-block-content') || block;
+    const items = Array.from(content.querySelectorAll('.resource-link'));
+    if (!items.length) return;
+
+    // Group items by book
+    const groups = {};
+    items.forEach(item => {
+      const title = item.querySelector('h2')?.textContent?.trim() || 'Без названия';
+      const book = BOOK_OF[title] || title;
+      if (!groups[book]) groups[book] = [];
+      groups[book].push(item);
+    });
+
+    // Clear and rebuild
+    const intro = content.querySelector('.page-intro');
+    items.forEach(it => it.remove());
+
+    Object.entries(groups).forEach(([book, chapters]) => {
+      const group = document.createElement('div');
+      group.className = 'audio-book-group';
+
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'audio-book-header';
+      header.innerHTML = `<span>${book}</span><span class="abh-arrow">▶</span>`;
+
+      const list = document.createElement('div');
+      list.className = 'audio-book-chapters';
+      list.style.display = 'none';
+      chapters.forEach(ch => list.appendChild(ch));
+
+      header.addEventListener('click', () => {
+        const open = list.style.display !== 'none';
+        list.style.display = open ? 'none' : 'block';
+        header.querySelector('.abh-arrow').textContent = open ? '▶' : '▼';
+      });
+
+      group.appendChild(header);
+      group.appendChild(list);
+      content.appendChild(group);
+    });
+
+    block.dataset.grouped = '1';
+  }
+
+  function tryGroup() {
+    groupAudios();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tryGroup);
+  else tryGroup();
+  new MutationObserver(tryGroup).observe(document.body, { childList: true, subtree: true });
+})();
