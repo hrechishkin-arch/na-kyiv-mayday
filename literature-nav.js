@@ -76,3 +76,35 @@
   const observer = new MutationObserver(tryInit);
   observer.observe(document.body, { childList: true, subtree: true });
 })();
+
+// Make "Скачать аудио" buttons download the player source
+(function () {
+  function hookAudioDownloads() {
+    document.querySelectorAll('.download-button').forEach(btn => {
+      if (btn.dataset.audioHooked) return;
+      const text = (btn.textContent || '').trim();
+      if (!/скачать аудио/i.test(text)) return;
+      const block = btn.closest('.lit-block');
+      const audio = block?.querySelector('audio');
+      if (!audio || !audio.src) return;
+      btn.dataset.audioHooked = '1';
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const a = document.createElement('a');
+        a.href = audio.src;
+        a.download = (audio.src.split('/').pop() || 'audio.mp3').split('?')[0];
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }, true);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hookAudioDownloads);
+  } else {
+    hookAudioDownloads();
+  }
+  new MutationObserver(hookAudioDownloads).observe(document.body, { childList: true, subtree: true });
+})();
