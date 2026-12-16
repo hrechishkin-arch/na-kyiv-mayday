@@ -562,3 +562,19 @@ a.shop-order.mko-contact{
 html[data-theme=dark] .map-frame::after {
   background: #121416;
 }
+
+
+/* mobile map crop — milder so no black bars */
+@media (max-width: 760px) {
+  .map-frame {
+    height: 320px !important;
+  }
+  .map-frame iframe {
+    height: calc(100% + 70px) !important;
+    margin-top: -40px !important;
+    margin-bottom: -30px !important;
+  }
+  .map-frame::after {
+    height: 20px;
+  }
+}
