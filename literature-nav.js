@@ -152,8 +152,9 @@
         if (isAudio) {
           const block = btn.closest('.lit-block');
           const audio = block?.querySelector('audio');
-          if (audio && audio.src) {
-            window.open(audio.src, '_blank');
+          if (audio) {
+            audio.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            audio.play().catch(() => {});
             return;
           }
         }
