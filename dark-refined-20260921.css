@@ -183,3 +183,20 @@ html[data-theme="dark"] .hero .hero-actions button svg path {
   width: 18px !important;
   height: 18px !important;
 }
+
+html[data-theme="dark"] .owner-panel button,
+html[data-theme="dark"] .owner-tabs button,
+html[data-theme="dark"] .manage-form button,
+html[data-theme="dark"] .edit-list button,
+html[data-theme="dark"] form button {
+  background: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border-color: #ddd !important;
+}
+html[data-theme="dark"] .owner-tabs button[aria-pressed="true"],
+html[data-theme="dark"] .owner-panel button[aria-pressed="true"] {
+  background: #111111 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
