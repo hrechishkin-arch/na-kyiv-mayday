@@ -236,7 +236,49 @@
 
   
   
-  function init() {
+  
+  function fixEditorForm() {
+    if (!location.search.includes("page=admin")) return;
+    document.querySelectorAll("input").forEach(input => {
+      const label = (input.closest("label")?.textContent || "") + (input.placeholder || "") + (input.name || "");
+      const isEmail = input.type === "email" || /почт|email/i.test(label);
+      if (!isEmail) return;
+      if (input.dataset.mdFixed) return;
+      input.dataset.mdFixed = "1";
+      input.type = "text";
+      input.placeholder = "Логин";
+      input.setAttribute("inputmode", "text");
+      const lab = input.closest("label");
+      if (lab) {
+        lab.childNodes.forEach(n => {
+          if (n.nodeType === 3 && /почт/i.test(n.textContent)) n.textContent = "Логин";
+        });
+      }
+      const form = input.closest("form");
+      if (form && !form.dataset.mdHooked) {
+        form.dataset.mdHooked = "1";
+        form.addEventListener("submit", () => {
+          const v = input.value.trim();
+          if (v && !v.includes("@")) {
+            const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+            setter.call(input, "mayday@mayday.local");
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }, true);
+      }
+    });
+    document.querySelectorAll("label").forEach(l => {
+      l.childNodes.forEach(n => {
+        if (n.nodeType === 3 && /Электронная почта/i.test(n.textContent)) {
+          n.textContent = n.textContent.replace(/Электронная почта/ig, "Логин");
+        }
+      });
+    });
+  }
+
+function init() {
+    fixEditorForm();
     
     
     hookFooterLink();
