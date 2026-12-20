@@ -151,7 +151,7 @@
       readBtn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const row = btn.closest('.resource-link, .lit-item, li, div');
+        const row = btn.closest('.resource-link') || btn.closest('.lit-item') || btn.parentElement?.parentElement;
         const title = (row?.querySelector('h2, h3, .lit-title')?.textContent || '').trim();
         readBtn.disabled = true;
         const prev = readBtn.textContent;
