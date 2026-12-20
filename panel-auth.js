@@ -185,8 +185,32 @@
     if (oldBtn) oldBtn.remove();
   }
 
+  function protectEditor() {
+    if (!location.search.includes("page=admin")) return;
+    if (getRole()) return;
+    // Block editor until panel password entered
+    showLogin();
+    const root = document.getElementById("root");
+    if (root) root.style.visibility = "hidden";
+    const observer = new MutationObserver(() => {
+      if (getRole()) {
+        if (root) root.style.visibility = "";
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    // Also watch session
+    const check = setInterval(() => {
+      if (getRole()) {
+        if (root) root.style.visibility = "";
+        clearInterval(check);
+      }
+    }, 300);
+  }
+
   function init() {
     hookFooterLink();
+    protectEditor();
     if (getRole()) renderControls();
   }
 
