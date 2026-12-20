@@ -52,6 +52,7 @@
           <button type="button" id="mayday-login-btn">Войти</button>
           <button type="button" id="mayday-login-cancel">Отмена</button>
         </div>
+        <button type="button" id="mayday-login-forgot" style="margin-top:8px;background:none;border:0;color:#666;cursor:pointer">Забыли пароль?</button>
         <div id="mayday-login-msg"></div>
       </div>
     `;
@@ -90,6 +91,21 @@
         btn.disabled = false;
       }
     };
+    
+    const forgot = modal.querySelector("#mayday-login-forgot");
+    if (forgot) forgot.onclick = async () => {
+      const email = prompt("Почта владельца:");
+      if (!email) return;
+      const neu = prompt("Новый супер-пароль:");
+      if (!neu) return;
+      try {
+        const ok = await rpc("mayday_panel_reset_owner_password", {
+          p_email: email.trim(),
+          p_new_password: neu
+        });
+        alert(ok ? "Пароль восстановлен. Войдите новым." : "Почта не совпадает");
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
     modal.querySelector("#mayday-login-pw").onkeydown = (e) => {
       if (e.key === "Enter") modal.querySelector("#mayday-login-btn").click();
     };
@@ -113,6 +129,7 @@
         <button type="button" id="md-change-login">Сменить логин админа</button>
         <button type="button" id="md-change-admin">Сменить пароль админа</button>
         <button type="button" id="md-change-owner">Сменить супер-пароль</button>
+        <button type="button" id="md-change-email">Сменить почту владельца</button>
         <button type="button" id="md-logout">Выйти</button>
       `;
       
@@ -142,7 +159,21 @@
           alert(ok ? "Пароль админа изменён" : "Неверный супер-пароль");
         } catch (e) { alert("Ошибка: " + e.message); }
       };
-      bar.querySelector("#md-change-owner").onclick = async () => {
+      
+    bar.querySelector("#md-change-email").onclick = async () => {
+      const cur = prompt("Супер-пароль:");
+      if (!cur) return;
+      const neu = prompt("Новая почта владельца:");
+      if (!neu) return;
+      try {
+        const ok = await rpc("mayday_panel_set_owner_email", {
+          p_owner_password: cur,
+          p_new_email: neu.trim()
+        });
+        alert(ok ? "Почта изменена на " + neu.trim() : "Неверный супер-пароль");
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
+    bar.querySelector("#md-change-owner").onclick = async () => {
         const cur = prompt("Текущий супер-пароль:");
         if (!cur) return;
         const neu = prompt("Новый супер-пароль:");
