@@ -230,6 +230,10 @@
     form.noValidate = true;
     loginInput.type = "text";
     loginInput.placeholder = "Логин";
+    loginInput.dir = "ltr";
+    loginInput.style.direction = "ltr";
+    loginInput.style.textAlign = "left";
+    loginInput.setAttribute("dir", "ltr");
     form.querySelectorAll("label").forEach(l => {
       l.childNodes.forEach(n => {
         if (n.nodeType === 3 && /почт/i.test(n.textContent)) n.textContent = "Логин";
