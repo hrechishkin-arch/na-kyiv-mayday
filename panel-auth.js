@@ -234,78 +234,27 @@
   }
 
 
-  async function getAdminLogin() {
-    try { return await rpc("mayday_panel_get_admin_login", {}); }
-    catch (e) { return "Mayday"; }
-  }
-
-  function openEditorLogin() {
+  
+  function fixEditorForm() {
     if (!location.search.includes("page=admin")) return;
-    if (sessionStorage.getItem("mayday-editor-ok") === "1") return;
-    if (document.getElementById("mayday-login-modal")) return;
-    const root = document.getElementById("root");
-    if (root) { root.style.visibility = "hidden"; root.style.pointerEvents = "none"; }
-    const modal = document.createElement("div");
-    modal.id = "mayday-login-modal";
-    modal.innerHTML = `
-      <div class="mayday-login-backdrop"></div>
-      <div class="mayday-login-box">
-        <h3>Вход в редактор</h3>
-        <input type="text" id="mayday-login-user" placeholder="Логин" autocomplete="username">
-        <input type="password" id="mayday-login-pw" placeholder="Пароль" autocomplete="current-password">
-        <div class="mayday-login-actions">
-          <button type="button" id="mayday-login-btn">Войти</button>
-        </div>
-        <div id="mayday-login-msg"></div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-    const msg = modal.querySelector("#mayday-login-msg");
-    const btn = modal.querySelector("#mayday-login-btn");
-    const go = async () => {
-      const user = modal.querySelector("#mayday-login-user").value.trim();
-      const pw = modal.querySelector("#mayday-login-pw").value;
-      if (!user || !pw) { msg.textContent = "Введите логин и пароль"; return; }
-      btn.disabled = true;
-      msg.style.color = "#666";
-      msg.textContent = "Проверка...";
-      try {
-        const expected = String(await getAdminLogin() || "Mayday").trim();
-        if (user.toLowerCase() !== expected.toLowerCase()) {
-          msg.style.color = "#c00";
-          msg.textContent = "Неверный логин";
-          btn.disabled = false;
-          return;
+    document.querySelectorAll('input[type="email"]').forEach(input => {
+      input.type = "text";
+      input.placeholder = "Логин";
+      input.removeAttribute("pattern");
+    });
+    document.querySelectorAll("label").forEach(l => {
+      l.childNodes.forEach(n => {
+        if (n.nodeType === 3 && /электронная почта/i.test(n.textContent)) {
+          n.textContent = n.textContent.replace(/Электронная почта/ig, "Логин");
         }
-        const role = await rpc("mayday_panel_login", { p_password: pw });
-        if (role === "locked") {
-          msg.style.color = "#c00";
-          msg.textContent = "Вход заблокирован";
-          btn.disabled = false;
-          return;
-        }
-        if (role === "admin" || role === "owner") {
-          sessionStorage.setItem("mayday-editor-ok", "1");
-          modal.remove();
-          if (root) { root.style.visibility = ""; root.style.pointerEvents = ""; }
-        } else {
-          msg.style.color = "#c00";
-          msg.textContent = "Неверный пароль";
-          btn.disabled = false;
-        }
-      } catch (e) {
-        msg.style.color = "#c00";
-        msg.textContent = "Ошибка: " + (e.message || e);
-        btn.disabled = false;
-      }
-    };
-    btn.onclick = go;
-    modal.querySelector("#mayday-login-pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
+      });
+    });
   }
 
 function init() {
+    fixEditorForm();
     hookFooterLink();
-    openEditorLogin();
+    
   }
 
   if (document.readyState === "loading") {
