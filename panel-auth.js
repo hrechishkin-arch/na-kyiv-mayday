@@ -274,7 +274,7 @@
         }
         const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
           method: "POST",
-          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          headers: { apikey: ANON_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email: "mayday@mayday.local", password: "MaydayAdmin2026" })
         });
         const data = await res.json();
