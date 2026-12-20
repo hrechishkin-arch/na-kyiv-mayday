@@ -200,3 +200,13 @@ html[data-theme="dark"] .owner-panel button[aria-pressed="true"] {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+html[data-theme="dark"] .owner-panel button,
+html[data-theme="dark"] .owner-tabs button,
+html[data-theme="dark"] .manage-form button,
+html[data-theme="dark"] .page button,
+html[data-theme="dark"] button.button {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  background: #ffffff !important;
+}

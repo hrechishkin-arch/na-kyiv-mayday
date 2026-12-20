@@ -168,3 +168,10 @@ html[data-theme=dark] #mayday-login-cancel { background: #333; color: #eee; }
 }
 
 form input[type="text"], form input[type="email"], form input[type="password"] { direction: ltr !important; text-align: left !important; }
+
+#mayday-panel-bar button,
+html[data-theme="dark"] #mayday-panel-bar button {
+  background: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
