@@ -291,7 +291,27 @@
     box.querySelector("#md-ed-pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
   }
 
+
+  function hookEditorLogout() {
+    if (!location.search.includes("page=admin")) return;
+    document.querySelectorAll("button, a").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (t !== "Выйти" || el.dataset.mdLogout) return;
+      el.dataset.mdLogout = "1";
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+          sessionStorage.removeItem("mayday-editor-ok");
+          sessionStorage.removeItem("mayday-panel-role");
+        } catch (err) {}
+        location.href = location.pathname + "?page=admin";
+      }, true);
+    });
+  }
+
 function init() {
+    hookEditorLogout();
     editorLogin();
     hookFooterLink();
     if (getRole()) renderControls();
