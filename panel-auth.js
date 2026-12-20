@@ -77,7 +77,7 @@
           renderControls();
         } else if (role === "locked") {
           msg.style.color = "#c00";
-          msg.textContent = "Вход заблокирован. Используйте суперпароль.";
+          msg.textContent = "Вход заблокирован";
           btn.disabled = false;
         } else {
           msg.style.color = "#c00";
