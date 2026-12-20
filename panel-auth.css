@@ -137,3 +137,29 @@ html[data-theme=dark] #mayday-login-cancel { background: #333; color: #eee; }
   color: #fff;
   cursor: pointer;
 }
+
+@media (max-width: 760px) {
+  #mayday-panel-bar {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  #mayday-panel-bar span {
+    text-align: center;
+    font-weight: 600;
+  }
+  #mayday-panel-bar button {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    white-space: normal;
+  }
+}
