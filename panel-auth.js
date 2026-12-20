@@ -277,6 +277,8 @@ function init() {
   }
   new MutationObserver(() => {
     hookFooterLink();
-    
+    fixEditorForm();
+    lockPublicSignup();
   }).observe(document.body, { childList: true, subtree: true });
+  setInterval(() => { fixEditorForm(); lockPublicSignup(); }, 500);
 })();
