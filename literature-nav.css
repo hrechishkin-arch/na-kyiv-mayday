@@ -521,3 +521,6 @@ html[data-theme=dark] .newcomer-card .resource-link,
 html[data-theme=dark] .page.lit-page .resource-link {
   border-bottom: 1px solid #30353e !important;
 }
+
+.lit-block-content[style*="max-height: 0"] { overflow: hidden !important; }
+.lit-block-content[style*="max-height:0"] { overflow: hidden !important; }
