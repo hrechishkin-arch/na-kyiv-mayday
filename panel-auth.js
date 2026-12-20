@@ -236,78 +236,8 @@
 
   
   
-  function editorGate() {
-    if (!location.search.includes("page=admin")) return;
-    if (sessionStorage.getItem("mayday-editor-ok") === "1") return;
-    if (document.getElementById("mayday-editor-gate")) return;
-    const root = document.getElementById("root");
-    if (root) { root.style.visibility = "hidden"; root.style.pointerEvents = "none"; }
-    const box = document.createElement("div");
-    box.id = "mayday-editor-gate";
-    box.innerHTML = `
-      <div class="mayday-login-backdrop"></div>
-      <div class="mayday-login-box">
-        <h3>Вход в редактор</h3>
-        <input type="text" id="md-ed-login" placeholder="Логин" autocomplete="username">
-        <input type="password" id="md-ed-pw" placeholder="Пароль" autocomplete="current-password">
-        <div class="mayday-login-actions">
-          <button type="button" id="md-ed-btn">Войти</button>
-        </div>
-        <div id="md-ed-msg"></div>
-      </div>`;
-    document.body.appendChild(box);
-    const msg = box.querySelector("#md-ed-msg");
-    const btn = box.querySelector("#md-ed-btn");
-    const go = async () => {
-      const login = box.querySelector("#md-ed-login").value.trim();
-      const pw = box.querySelector("#md-ed-pw").value;
-      if (!login || !pw) { msg.textContent = "Введите логин и пароль"; return; }
-      btn.disabled = true;
-      msg.style.color = "#666";
-      msg.textContent = "Проверка...";
-      try {
-        const role = await rpc("mayday_panel_login", { p_password: pw });
-        if (role === "locked") {
-          msg.style.color = "#c00";
-          msg.textContent = "Вход заблокирован";
-          btn.disabled = false;
-          return;
-        }
-        // Super password always opens and clears lock
-        if (role === "owner") {
-          sessionStorage.setItem("mayday-editor-ok", "1");
-          sessionStorage.setItem("mayday-panel-role", "owner");
-        } else if (role === "admin") {
-          let expected = "Mayday";
-          try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (e) {}
-          if (login.toLowerCase() !== String(expected).trim().toLowerCase()) {
-            msg.style.color = "#c00";
-            msg.textContent = "Неверный логин";
-            btn.disabled = false;
-            return;
-          }
-          sessionStorage.setItem("mayday-editor-ok", "1");
-          sessionStorage.setItem("mayday-panel-role", "admin");
-        } else {
-          msg.style.color = "#c00";
-          msg.textContent = "Неверный пароль. Для админа сначала задайте пароль в панели владельца.";
-          btn.disabled = false;
-          return;
-        }
-        box.remove();
-        if (root) { root.style.visibility = ""; root.style.pointerEvents = ""; }
-      } catch (e) {
-        msg.style.color = "#c00";
-        msg.textContent = "Ошибка: " + (e.message || e);
-        btn.disabled = false;
-      }
-    };
-    btn.onclick = go;
-    box.querySelector("#md-ed-pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
-  }
-
-function init() {
-    editorGate();
+  function init() {
+    
     
     hookFooterLink();
     
