@@ -114,10 +114,25 @@
     }
     bar.innerHTML = `
       <span>Панель владельца</span>
+      <button type="button" id="md-change-login">Сменить логин админа</button>
       <button type="button" id="md-change-admin">Сменить пароль админа</button>
       <button type="button" id="md-change-owner">Сменить пароль владельца</button>
       <button type="button" id="md-logout">Выйти</button>
     `;
+    
+    bar.querySelector("#md-change-login").onclick = async () => {
+      const cur = prompt("Пароль владельца:");
+      if (!cur) return;
+      const neu = prompt("Новый логин админа (любое слово или цифры):");
+      if (!neu) return;
+      try {
+        const ok = await rpc("mayday_panel_set_admin_login", {
+          p_owner_password: cur,
+          p_new_login: neu.trim()
+        });
+        alert(ok ? "Логин изменён на " + neu.trim() : "Неверный пароль");
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
     bar.querySelector("#md-change-admin").onclick = async () => {
       const cur = prompt("Пароль владельца:");
       if (!cur) return;
@@ -218,9 +233,79 @@
     }, true);
   }
 
+
+  async function getAdminLogin() {
+    try { return await rpc("mayday_panel_get_admin_login", {}); }
+    catch (e) { return "Mayday"; }
+  }
+
+  function openEditorLogin() {
+    if (!location.search.includes("page=admin")) return;
+    if (sessionStorage.getItem("mayday-editor-ok") === "1") return;
+    if (document.getElementById("mayday-login-modal")) return;
+    const root = document.getElementById("root");
+    if (root) { root.style.visibility = "hidden"; root.style.pointerEvents = "none"; }
+    const modal = document.createElement("div");
+    modal.id = "mayday-login-modal";
+    modal.innerHTML = `
+      <div class="mayday-login-backdrop"></div>
+      <div class="mayday-login-box">
+        <h3>Вход в редактор</h3>
+        <input type="text" id="mayday-login-user" placeholder="Логин" autocomplete="username">
+        <input type="password" id="mayday-login-pw" placeholder="Пароль" autocomplete="current-password">
+        <div class="mayday-login-actions">
+          <button type="button" id="mayday-login-btn">Войти</button>
+        </div>
+        <div id="mayday-login-msg"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const msg = modal.querySelector("#mayday-login-msg");
+    const btn = modal.querySelector("#mayday-login-btn");
+    const go = async () => {
+      const user = modal.querySelector("#mayday-login-user").value.trim();
+      const pw = modal.querySelector("#mayday-login-pw").value;
+      if (!user || !pw) { msg.textContent = "Введите логин и пароль"; return; }
+      btn.disabled = true;
+      msg.style.color = "#666";
+      msg.textContent = "Проверка...";
+      try {
+        const expected = String(await getAdminLogin() || "Mayday").trim();
+        if (user.toLowerCase() !== expected.toLowerCase()) {
+          msg.style.color = "#c00";
+          msg.textContent = "Неверный логин";
+          btn.disabled = false;
+          return;
+        }
+        const role = await rpc("mayday_panel_login", { p_password: pw });
+        if (role === "locked") {
+          msg.style.color = "#c00";
+          msg.textContent = "Вход заблокирован";
+          btn.disabled = false;
+          return;
+        }
+        if (role === "admin" || role === "owner") {
+          sessionStorage.setItem("mayday-editor-ok", "1");
+          modal.remove();
+          if (root) { root.style.visibility = ""; root.style.pointerEvents = ""; }
+        } else {
+          msg.style.color = "#c00";
+          msg.textContent = "Неверный пароль";
+          btn.disabled = false;
+        }
+      } catch (e) {
+        msg.style.color = "#c00";
+        msg.textContent = "Ошибка: " + (e.message || e);
+        btn.disabled = false;
+      }
+    };
+    btn.onclick = go;
+    modal.querySelector("#mayday-login-pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
+  }
+
 function init() {
     hookFooterLink();
-    setupMaydayLogin();
+    openEditorLogin();
   }
 
   if (document.readyState === "loading") {
