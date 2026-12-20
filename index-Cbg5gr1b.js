@@ -32800,6 +32800,7 @@ async function api(url, options = {}) {
 			return checked(await q);
 		}
 		const data = JSON.parse(String(options.body));
+		if (method === "DELETE") return checked(await db.from("mayday_news").delete().eq("id", data.id));
 		if (method === "PATCH") return checked(await db.from("mayday_news").update({
 			archived: !!data.archived,
 			updated_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -34264,7 +34265,17 @@ function NewsManager({ lang, posts, reload }) {
 							}, "PATCH");
 						}),
 						children: post.archived ? t.restore : t.archive
-					})
+					}),
+					post.archived ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						disabled: state.busy,
+						onClick: () => {
+							if (!confirm("Удалить новость?")) return;
+							state.run(async () => {
+								await send("/api/news", { id: post.id }, "DELETE");
+							});
+						},
+						children: "Удалить"
+					}) : null
 				]
 			}, post.id))
 		}),
