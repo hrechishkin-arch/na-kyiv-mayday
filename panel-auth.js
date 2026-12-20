@@ -277,8 +277,8 @@
         try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
         const loginOk = login.toLowerCase() === expected.trim().toLowerCase();
         if (!loginOk && role !== "owner") {
-          if (role !== "admin") await rpc("mayday_panel_login", { p_password: "___bad___" });
-          const again = await rpc("mayday_panel_login", { p_password: "___bad___" });
+          let again = role;
+          if (role === "admin") again = await rpc("mayday_panel_login", { p_password: "___bad___" });
           msg.style.color = "#c00";
           msg.textContent = again === "locked" ? "Вход заблокирован. Повторите через час." : "Неверный логин";
           return;
