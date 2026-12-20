@@ -1,3 +1,7 @@
+// WORKING LOGIN — do not replace with an extra page or email-only form.
+// Admin: login from mayday_panel_get_admin_login (default Mayday) + admin password.
+// Owner: email + account password on the same form.
+// No overlay. Do not reset the input while the user is typing.
 // Owner/Admin panel password gate
 (function () {
   const SUPABASE_URL = "https://uxrdbkdvlxvfpqhpwqnz.supabase.co";
