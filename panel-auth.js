@@ -267,17 +267,25 @@
       msg.style.color = "#666";
       msg.textContent = "Проверка...";
       try {
-        let expected = "Mayday";
-        try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
-        if (login.toLowerCase() !== expected.trim().toLowerCase()) {
+        const role = await rpc("mayday_panel_login", { p_password: password });
+        if (role === "locked") {
           msg.style.color = "#c00";
-          msg.textContent = "Неверный логин";
+          msg.textContent = "Вход заблокирован. Повторите через час.";
           return;
         }
-        const role = await rpc("mayday_panel_login", { p_password: password });
+        let expected = "Mayday";
+        try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
+        const loginOk = login.toLowerCase() === expected.trim().toLowerCase();
+        if (!loginOk && role !== "owner") {
+          if (role !== "admin") await rpc("mayday_panel_login", { p_password: "___bad___" });
+          const again = await rpc("mayday_panel_login", { p_password: "___bad___" });
+          msg.style.color = "#c00";
+          msg.textContent = again === "locked" ? "Вход заблокирован. Повторите через час." : "Неверный логин";
+          return;
+        }
         if (role !== "admin" && role !== "owner") {
           msg.style.color = "#c00";
-          msg.textContent = role === "locked" ? "Вход заблокирован" : "Неверный пароль";
+          msg.textContent = "Неверный пароль";
           return;
         }
         const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
