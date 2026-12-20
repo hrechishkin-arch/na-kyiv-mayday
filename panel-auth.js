@@ -262,65 +262,8 @@
   }
 
 
-  function hookEditorAuth() {
-    if (!location.search.includes("page=admin")) return;
-    const form = document.querySelector("form");
-    if (!form || form.dataset.mdAuth) return;
-    form.dataset.mdAuth = "1";
-    form.addEventListener("submit", async (e) => {
-      const inputs = form.querySelectorAll("input");
-      const login = (inputs[0]?.value || "").trim();
-      const pw = inputs[1]?.value || "";
-      if (!login || !pw) return;
-      e.preventDefault();
-      e.stopPropagation();
-      let msg = form.querySelector("#md-auth-msg");
-      if (!msg) {
-        msg = document.createElement("div");
-        msg.id = "md-auth-msg";
-        msg.style.marginTop = "10px";
-        msg.style.fontSize = "14px";
-        form.appendChild(msg);
-      }
-      msg.style.color = "#666";
-      msg.textContent = "Проверка...";
-      try {
-        const role = await rpc("mayday_panel_login", { p_password: pw });
-        if (role === "locked") {
-          msg.style.color = "#c00";
-          msg.textContent = "Вход заблокирован";
-          return;
-        }
-        if (role === "owner") {
-          msg.style.color = "#080";
-          msg.textContent = "Вход выполнен";
-          sessionStorage.setItem("mayday-panel-role", "owner");
-          return;
-        }
-        if (role === "admin") {
-          let expected = "Mayday";
-          try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
-          if (login.toLowerCase() !== String(expected).trim().toLowerCase()) {
-            msg.style.color = "#c00";
-            msg.textContent = "Неверный логин";
-            return;
-          }
-          msg.style.color = "#080";
-          msg.textContent = "Вход выполнен";
-          sessionStorage.setItem("mayday-panel-role", "admin");
-          return;
-        }
-        msg.style.color = "#c00";
-        msg.textContent = "Неверный пароль";
-      } catch (err) {
-        msg.style.color = "#c00";
-        msg.textContent = "Ошибка: " + (err.message || err);
-      }
-    }, true);
-  }
-
-function init() {
-    hookEditorAuth();
+  function init() {
+    
     lockPublicSignup();
     fixEditorForm();
     
@@ -338,7 +281,7 @@ function init() {
     hookFooterLink();
     fixEditorForm();
     lockPublicSignup();
-    hookEditorAuth();
+    
   }).observe(document.body, { childList: true, subtree: true });
   setInterval(() => { fixEditorForm(); lockPublicSignup(); }, 500);
 })();
