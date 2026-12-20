@@ -264,8 +264,6 @@ function init() {
   }
   new MutationObserver(() => {
     hookFooterLink();
-    if (location.search.includes("page=admin") && !document.getElementById("mayday-login-modal") && sessionStorage.getItem("mayday-editor-ok") !== "1") {
-      
-    }
+    fixEditorForm();
   }).observe(document.body, { childList: true, subtree: true });
 })();
