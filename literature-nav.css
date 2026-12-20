@@ -508,3 +508,16 @@ html[data-theme=dark] .audio-book-header {
   font-size: 12px;
   opacity: 0.6;
 }
+
+/* Restore book row outlines */
+.lit-block .resource-link,
+.newcomer-card .resource-link,
+.page.lit-page .resource-link {
+  border-bottom: 1px solid #e0e4dc !important;
+  border-radius: 0 !important;
+}
+html[data-theme=dark] .lit-block .resource-link,
+html[data-theme=dark] .newcomer-card .resource-link,
+html[data-theme=dark] .page.lit-page .resource-link {
+  border-bottom: 1px solid #30353e !important;
+}
