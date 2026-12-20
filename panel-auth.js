@@ -273,26 +273,27 @@
           btn.disabled = false;
           return;
         }
-        const isEmail = login.includes("@");
-        if (isEmail) {
-          if (role !== "owner") {
-            msg.style.color = "#c00";
-            msg.textContent = "Неверный пароль";
-            btn.disabled = false;
-            return;
-          }
-        } else {
+        // Super password always opens and clears lock
+        if (role === "owner") {
+          sessionStorage.setItem("mayday-editor-ok", "1");
+          sessionStorage.setItem("mayday-panel-role", "owner");
+        } else if (role === "admin") {
           let expected = "Mayday";
           try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (e) {}
-          if (login.toLowerCase() !== expected.trim().toLowerCase() || (role !== "admin" && role !== "owner")) {
+          if (login.toLowerCase() !== String(expected).trim().toLowerCase()) {
             msg.style.color = "#c00";
-            msg.textContent = "Неверный логин или пароль";
+            msg.textContent = "Неверный логин";
             btn.disabled = false;
             return;
           }
+          sessionStorage.setItem("mayday-editor-ok", "1");
+          sessionStorage.setItem("mayday-panel-role", "admin");
+        } else {
+          msg.style.color = "#c00";
+          msg.textContent = "Неверный пароль. Для админа сначала задайте пароль в панели владельца.";
+          btn.disabled = false;
+          return;
         }
-        sessionStorage.setItem("mayday-editor-ok", "1");
-        sessionStorage.setItem("mayday-panel-role", isEmail ? "owner" : "admin");
         box.remove();
         if (root) { root.style.visibility = ""; root.style.pointerEvents = ""; }
       } catch (e) {
