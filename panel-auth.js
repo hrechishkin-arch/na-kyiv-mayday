@@ -177,8 +177,50 @@
 
   
   
-  function init() {
+  
+  function setupMaydayLogin() {
+    if (!location.search.includes("page=admin")) return;
+    const emailInput = document.querySelector('input[type="email"], input[autocomplete="username"], input[name="email"]');
+    const form = document.querySelector("form");
+    if (!emailInput || !form || emailInput.dataset.maydayReady) return;
+    emailInput.dataset.maydayReady = "1";
+    emailInput.type = "text";
+    emailInput.placeholder = "Mayday";
+    emailInput.autocomplete = "username";
+    const label = emailInput.closest("label");
+    if (label) {
+      const textNode = Array.from(label.childNodes).find(n => n.nodeType === 3 || (n.tagName !== "INPUT"));
+      // replace visible label text
+      label.childNodes.forEach(n => {
+        if (n.nodeType === 3 && n.textContent.trim()) n.textContent = "Логин";
+      });
+      const spans = label.querySelectorAll("span, div");
+      spans.forEach(s => {
+        if (/почт/i.test(s.textContent)) s.textContent = "Логин";
+      });
+    }
+    // broader label fix
+    document.querySelectorAll("label").forEach(l => {
+      if (/электронная почта/i.test(l.textContent) && l.querySelector("input")) {
+        l.childNodes.forEach(n => {
+          if (n.nodeType === 3) n.textContent = n.textContent.replace(/Электронная почта/i, "Логин");
+        });
+      }
+    });
+    form.addEventListener("submit", () => {
+      const v = emailInput.value.trim();
+      if (v.toLowerCase() === "mayday") {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+        setter.call(emailInput, "mayday@mayday.local");
+        emailInput.dispatchEvent(new Event("input", { bubbles: true }));
+        emailInput.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }, true);
+  }
+
+function init() {
     hookFooterLink();
+    setupMaydayLogin();
   }
 
   if (document.readyState === "loading") {
