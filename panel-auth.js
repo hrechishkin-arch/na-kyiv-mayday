@@ -253,7 +253,6 @@
       const login = loginInput.value.trim();
       const password = pwInput.value;
       if (!login || !password) return;
-      if (login.includes("@")) return;
       e.preventDefault();
       e.stopPropagation();
       let msg = form.querySelector("#md-inline-msg");
@@ -276,7 +275,8 @@
         }
         let expected = "Mayday";
         try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
-        const loginOk = login.toLowerCase() === expected.trim().toLowerCase();
+        const isEmail = login.includes("@");
+        const loginOk = !isEmail && login.toLowerCase() === expected.trim().toLowerCase();
         if (role === "owner" || (role === "admin" && loginOk)) {
           // success path continues below
         } else {
@@ -293,7 +293,7 @@
         const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
           method: "POST",
           headers: { apikey: ANON_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ email: "mayday@mayday.local", password: "MaydayAdmin2026" })
+          body: JSON.stringify({ email: login.includes("@") && role !== "owner" ? login : "mayday@mayday.local", password: login.includes("@") && role !== "owner" ? password : "MaydayAdmin2026" })
         });
         const data = await res.json();
         if (!data.access_token) { msg.style.color = "#c00"; msg.textContent = "Не удалось войти"; return; }
