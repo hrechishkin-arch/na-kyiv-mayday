@@ -50,7 +50,9 @@
         const isOpen = content.style.maxHeight !== '0px' && content.style.maxHeight !== '0';
         if (isOpen) {
           content.style.maxHeight = '0';
+          content.style.overflow = 'hidden';
           arrow.style.transform = 'rotate(-90deg)';
+          content.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
         } else {
           content.style.maxHeight = content.scrollHeight + 'px';
           arrow.style.transform = 'rotate(0deg)';
@@ -146,23 +148,38 @@
       readBtn.type = 'button';
       readBtn.className = 'read-button';
       readBtn.textContent = 'Читать';
-      readBtn.addEventListener('click', (e) => {
+      readBtn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Trigger the download button and intercept the created link to open instead
-        let opened = false;
-        const orig = HTMLAnchorElement.prototype.click;
-        HTMLAnchorElement.prototype.click = function () {
-          if (!opened && this.href) {
-            opened = true;
-            if (/iPhone|iPad|Android/i.test(navigator.userAgent)) { this.target='_self'; HTMLAnchorElement.prototype.click = orig; return orig.apply(this, arguments); } window.open(this.href, '_blank');
-            HTMLAnchorElement.prototype.click = orig;
-            return;
+        const row = btn.closest('.resource-link, .lit-item, li, div');
+        const title = (row?.querySelector('h2, h3, .lit-title')?.textContent || '').trim();
+        readBtn.disabled = true;
+        const prev = readBtn.textContent;
+        readBtn.textContent = 'Открытие…';
+        try {
+          const SUPA = 'https://uxrdbkdvlxvfpqhpwqnz.supabase.co';
+          const KEY = 'sb_publishable_REEIJ0K1LPvBwZ_tu-9w7Q_sBQENfmx';
+          const headers = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+          const res = await fetch(SUPA + '/rest/v1/mayday_materials?select=object_key,title&title=eq.' + encodeURIComponent(title), { headers });
+          let rows = await res.json();
+          if (!Array.isArray(rows) || !rows.length) {
+            const all = await fetch(SUPA + '/rest/v1/mayday_materials?select=object_key,title', { headers });
+            const list = await all.json();
+            rows = (Array.isArray(list) ? list : []).filter(r => (r.title || '').trim() === title);
           }
-          return orig.apply(this, arguments);
-        };
-        btn.click();
-        setTimeout(() => { HTMLAnchorElement.prototype.click = orig; }, 2500);
+          const item = rows[0];
+          if (!item || !item.object_key) throw new Error('not found');
+          const file = await fetch(SUPA + '/storage/v1/object/mayday-pdfs/' + item.object_key, { headers });
+          if (!file.ok) throw new Error('file');
+          const blob = await file.blob();
+          const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+          window.open(url, '_blank');
+        } catch (err) {
+          alert('Не удалось открыть книгу');
+        } finally {
+          readBtn.disabled = false;
+          readBtn.textContent = prev;
+        }
       });
 
       // Insert read button right after download button
@@ -397,6 +414,7 @@
         const open = list.style.display !== 'none';
         list.style.display = open ? 'none' : 'block';
         header.querySelector('.abh-arrow').textContent = open ? '▶' : '▼';
+        if (open) list.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
         // Expand parent accordion so content is visible
         const parent = block.querySelector('.lit-block-content');
         if (parent) {
