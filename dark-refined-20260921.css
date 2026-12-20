@@ -114,3 +114,17 @@ html[data-theme="dark"] .page .lit-page .download-button{background:#222833!impo
 /* Match literature downloads to the order/contact button. */
 html[data-theme="dark"] .page .lit-page .download-button{background:#c9d6e6!important;background-color:#c9d6e6!important;color:#131a23!important;border-color:#c9d6e6!important;box-shadow:0 4px 14px #0002!important}
 @media (hover:hover) and (pointer:fine){html[data-theme="dark"] .page .lit-page .download-button:hover{background:#c9d6e6!important;border-color:#c9d6e6!important;filter:brightness(1.08)}}
+
+@media (max-width: 760px) {
+  html[data-theme="dark"] .hero-actions .hero-sponsor,
+  html[data-theme="dark"] .hero-actions .hero-speaker,
+  html[data-theme="dark"] .hero-actions .hero-group,
+  html[data-theme="dark"] .hero-actions .hero-sponsor *,
+  html[data-theme="dark"] .hero-actions .hero-speaker *,
+  html[data-theme="dark"] .hero-actions .hero-group * {
+    background: #fff !important;
+    color: #111 !important;
+    stroke: #111 !important;
+    fill: #111 !important;
+  }
+}
