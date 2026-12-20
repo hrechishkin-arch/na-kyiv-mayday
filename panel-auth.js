@@ -138,7 +138,7 @@
         <button type="button" id="md-logout">Выйти</button>
       `;
       
-    bar.querySelector("#md-editor").onclick = () => { location.href = location.pathname + "?page=admin"; };
+    bar.querySelector("#md-editor").onclick = () => { window.open(location.pathname + "?page=admin", "_blank", "noopener"); };
     bar.querySelector("#md-change-login").onclick = async () => {
       const cur = prompt("Супер-пароль:");
       if (!cur) return;
