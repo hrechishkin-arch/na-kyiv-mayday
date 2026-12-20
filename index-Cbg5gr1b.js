@@ -10280,6 +10280,7 @@ var defaultCommunity = {
 	sellerContact: "",
 	groupContact: "https://t.me/mayday",
 	sponsorContact: "",
+	speakerContact: "",
 	tradition: {
 		items: [
 			{ id: "uah", title: { ru: "Гривна", uk: "Гривня", en: "Hryvnia" }, detail: "" },
@@ -10400,6 +10401,7 @@ var copy = {
 		printAdd: "Добавить книгу или атрибутику",
 		groupBtn: "Связь с группой",
 		sponsorBtn: "Спонсор",
+		speakerBtn: "Спикерские",
 		traditionBtn: "7 традиция",
 		newcomer: "Новичку",
 		newcomerTitle: "Новичку",
@@ -10461,6 +10463,7 @@ var copy = {
 		printAdd: "Додати книгу або атрибутику",
 		groupBtn: "Зв’язок із групою",
 		sponsorBtn: "Спонсор",
+		speakerBtn: "Спікерські",
 		traditionBtn: "7 традиція",
 		newcomer: "Новачку",
 		newcomerTitle: "Новачку",
@@ -10522,6 +10525,7 @@ var copy = {
 		printAdd: "Add book or item",
 		groupBtn: "Contact the group",
 		sponsorBtn: "Sponsor",
+		speakerBtn: "Speakers",
 		traditionBtn: "7th Tradition",
 		newcomer: "Newcomer",
 		newcomerTitle: "For newcomers",
@@ -32690,6 +32694,7 @@ var editableKeys = [
 	"printAdd",
 	"groupBtn",
 	"sponsorBtn",
+	"speakerBtn",
 	"traditionBtn",
 	"newcomer",
 	"newcomerTitle",
@@ -33002,6 +33007,7 @@ function validateCommunityPatch(data) {
 		"sellerContact",
 		"groupContact",
 		"sponsorContact",
+		"speakerContact",
 		"tradition",
 		"products",
 		"printProducts",
@@ -33044,7 +33050,8 @@ function validateCommunityPatch(data) {
 		"mapQuery",
 		"sellerContact",
 		"groupContact",
-		"sponsorContact"
+		"sponsorContact",
+		"speakerContact"
 	]) if (data[key] !== void 0 && (typeof data[key] !== "string" || data[key].length > 500)) throw Error("invalid");
 	if (data.sellerName !== void 0) {
 		if (typeof data.sellerName === "string") {
@@ -33505,6 +33512,7 @@ function CommunityManager({ kind, initial, lang, reload }) {
 							sellerContact: draft.sellerContact,
 							groupContact: draft.groupContact,
 							sponsorContact: draft.sponsorContact,
+							speakerContact: draft.speakerContact,
 							labels: draft.labels
 						});
 					});
@@ -33611,6 +33619,15 @@ function CommunityManager({ kind, initial, lang, reload }) {
 						onChange: (e) => setDraft({
 							...draft,
 							sponsorContact: e.target.value
+						})
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [lang==="uk"?"Telegram спікерських":lang==="en"?"Speakers Telegram":"Telegram спикерских", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						maxLength: 500,
+						placeholder: "@username или https://t.me/...",
+						value: draft.speakerContact || "",
+						onChange: (e) => setDraft({
+							...draft,
+							speakerContact: e.target.value
 						})
 					})] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -35371,6 +35388,13 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 										target: "_blank",
 										rel: "noopener noreferrer",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: "hero-cta-mark", src: "./mayday-btn2.png", alt: "" }), t.sponsorBtn || (lang==="uk"?"Спонсор":lang==="en"?"Sponsor":"Спонсор"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 18 })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										className: "button light hero-speaker",
+										href: telegramHref(settings.community && settings.community.speakerContact, "https://t.me/mayday"),
+										target: "_blank",
+										rel: "noopener noreferrer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: "hero-cta-mark", src: "./mayday-btn2.png", alt: "" }), t.speakerBtn || (lang==="uk"?"Спікерські":lang==="en"?"Speakers":"Спикерские"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 18 })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 										className: "button light hero-group",
