@@ -128,3 +128,19 @@ html[data-theme="dark"] .page .lit-page .download-button{background:#c9d6e6!impo
     fill: #111 !important;
   }
 }
+
+@media (max-width: 760px) {
+  html[data-theme="dark"] .hero .hero-actions button.hero-sponsor,
+  html[data-theme="dark"] .hero .hero-actions button.hero-speaker,
+  html[data-theme="dark"] .hero .hero-actions button.hero-group {
+    background: #ffffff !important;
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+  }
+  html[data-theme="dark"] .hero .hero-actions button.hero-sponsor svg,
+  html[data-theme="dark"] .hero .hero-actions button.hero-speaker svg,
+  html[data-theme="dark"] .hero .hero-actions button.hero-group svg {
+    color: #111111 !important;
+    stroke: #111111 !important;
+  }
+}
