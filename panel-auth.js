@@ -1,4 +1,4 @@
-// Owner/Admin panel password gate
+// Owner panel + site editor password gate
 (function () {
   const SUPABASE_URL = "https://uxrdbkdvlxvfpqhpwqnz.supabase.co";
   const ANON_KEY = "sb_publishable_REEIJ0K1LPvBwZ_tu-9w7Q_sBQENfmx";
@@ -39,14 +39,15 @@
     } catch (e) {}
   }
 
-  function showLogin() {
+  function showLogin(opts) {
+    opts = opts || {};
     if (document.getElementById("mayday-login-modal")) return;
     const modal = document.createElement("div");
     modal.id = "mayday-login-modal";
     modal.innerHTML = `
       <div class="mayday-login-backdrop"></div>
       <div class="mayday-login-box">
-        <h3>Вход в панель</h3>
+        <h3>${opts.title || "Вход"}</h3>
         <input type="password" id="mayday-login-pw" placeholder="Пароль" autocomplete="current-password">
         <div class="mayday-login-actions">
           <button type="button" id="mayday-login-btn">Войти</button>
@@ -71,14 +72,22 @@
       msg.style.color = "#666";
       try {
         const role = await rpc("mayday_panel_login", { p_password: pw });
-        if (role === "owner" || role === "admin") {
-          setRole(role);
-          close();
-          renderControls();
-        } else if (role === "locked") {
+        if (role === "locked") {
           msg.style.color = "#c00";
           msg.textContent = "Вход заблокирован";
           btn.disabled = false;
+          return;
+        }
+        if (opts.ownerOnly && role !== "owner") {
+          msg.style.color = "#c00";
+          msg.textContent = role === "admin" ? "Неверный пароль" : "Неверный пароль";
+          btn.disabled = false;
+          return;
+        }
+        if (role === "owner" || role === "admin") {
+          setRole(role);
+          close();
+          if (opts.onSuccess) opts.onSuccess(role);
         } else {
           msg.style.color = "#c00";
           msg.textContent = "Неверный пароль";
@@ -95,123 +104,107 @@
     };
   }
 
-  function renderControls() {
-    const role = getRole();
+  function renderOwnerPanel() {
+    if (getRole() !== "owner") return;
     let bar = document.getElementById("mayday-panel-bar");
-    if (!role) {
-      if (bar) bar.remove();
-      return;
-    }
     if (!bar) {
       bar = document.createElement("div");
       bar.id = "mayday-panel-bar";
       document.body.appendChild(bar);
     }
-    if (role === "owner") {
-      bar.innerHTML = `
-        <span>Владелец</span>
-        <button type="button" id="md-change-admin">Сменить пароль админа</button>
-        <button type="button" id="md-change-owner">Сменить супер-пароль</button>
-        <button type="button" id="md-block-admins">Блок/разблок админов</button>
-        <button type="button" id="md-logout">Выйти</button>
-      `;
-      bar.querySelector("#md-change-admin").onclick = async () => {
-        const cur = prompt("Текущий супер-пароль:");
-        if (!cur) return;
-        const neu = prompt("Новый пароль админа:");
-        if (!neu) return;
-        try {
-          const ok = await rpc("mayday_panel_set_admin_password", {
-            p_owner_password: cur,
-            p_new_admin_password: neu
-          });
-          alert(ok ? "Пароль админа изменён" : "Неверный супер-пароль");
-        } catch (e) { alert("Ошибка: " + e.message); }
-      };
-      bar.querySelector("#md-change-owner").onclick = async () => {
-        const cur = prompt("Текущий супер-пароль:");
-        if (!cur) return;
-        const neu = prompt("Новый супер-пароль:");
-        if (!neu) return;
-        try {
-          const ok = await rpc("mayday_panel_set_owner_password", {
-            p_current_owner_password: cur,
-            p_new_owner_password: neu
-          });
-          if (ok) {
-            alert("Супер-пароль изменён. Войди заново.");
-            setRole(null);
-            bar.remove();
-          } else {
-            alert("Неверный текущий супер-пароль");
-          }
-        } catch (e) { alert("Ошибка: " + e.message); }
-      };
-      bar.querySelector("#md-block-admins").onclick = async () => {
-        const cur = prompt("Супер-пароль:");
-        if (!cur) return;
-        const block = confirm("Заблокировать вход админов? (Отмена = разблокировать)");
-        try {
-          const ok = await rpc("mayday_panel_set_admins_blocked", {
-            p_owner_password: cur,
-            p_blocked: block
-          });
-          alert(ok ? (block ? "Админы заблокированы" : "Админы разблокированы") : "Неверный супер-пароль");
-        } catch (e) { alert("Ошибка: " + e.message); }
-      };
-    } else {
-      bar.innerHTML = `<span>Админ</span><button type="button" id="md-logout">Выйти</button>`;
-    }
-    const logout = bar.querySelector("#md-logout");
-    if (logout) logout.onclick = () => { setRole(null); bar.remove(); };
+    bar.innerHTML = `
+      <span>Панель владельца</span>
+      <button type="button" id="md-change-admin">Сменить пароль админа</button>
+      <button type="button" id="md-change-owner">Сменить пароль владельца</button>
+      <button type="button" id="md-block-admins">Блок/разблок админов</button>
+      <button type="button" id="md-logout">Выйти</button>
+    `;
+    bar.querySelector("#md-change-admin").onclick = async () => {
+      const cur = prompt("Пароль владельца:");
+      if (!cur) return;
+      const neu = prompt("Новый пароль админа:");
+      if (!neu) return;
+      try {
+        const ok = await rpc("mayday_panel_set_admin_password", {
+          p_owner_password: cur,
+          p_new_admin_password: neu
+        });
+        alert(ok ? "Пароль админа изменён" : "Неверный пароль");
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
+    bar.querySelector("#md-change-owner").onclick = async () => {
+      const cur = prompt("Текущий пароль владельца:");
+      if (!cur) return;
+      const neu = prompt("Новый пароль владельца:");
+      if (!neu) return;
+      try {
+        const ok = await rpc("mayday_panel_set_owner_password", {
+          p_current_owner_password: cur,
+          p_new_owner_password: neu
+        });
+        if (ok) {
+          alert("Пароль изменён. Войдите заново.");
+          setRole(null);
+          bar.remove();
+        } else alert("Неверный пароль");
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
+    bar.querySelector("#md-block-admins").onclick = async () => {
+      const cur = prompt("Пароль владельца:");
+      if (!cur) return;
+      const block = confirm("Заблокировать вход админов? (Отмена = разблокировать)");
+      try {
+        const ok = await rpc("mayday_panel_set_admins_blocked", {
+          p_owner_password: cur,
+          p_blocked: block
+        });
+        alert(ok ? (block ? "Админы заблокированы" : "Админы разблокированы") : "Неверный пароль");
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
+    bar.querySelector("#md-logout").onclick = () => { setRole(null); bar.remove(); };
   }
 
   function hookFooterLink() {
     const candidates = Array.from(document.querySelectorAll("a, button, span"));
     for (const el of candidates) {
       const t = (el.textContent || "").trim();
-      if (/^Панель владельца/i.test(t) && !el.dataset.panelHooked) {
+      if (/^Панель владельца$/i.test(t) && !el.dataset.panelHooked) {
         el.dataset.panelHooked = "1";
         el.style.cursor = "pointer";
         el.addEventListener("click", (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (getRole()) renderControls();
-          else showLogin();
+          if (getRole() === "owner") {
+            renderOwnerPanel();
+          } else {
+            showLogin({
+              title: "Панель владельца",
+              ownerOnly: true,
+              onSuccess: () => renderOwnerPanel()
+            });
+          }
         });
       }
     }
-    const oldBtn = document.getElementById("mayday-panel-login-btn");
-    if (oldBtn) oldBtn.remove();
   }
 
   function protectEditor() {
     if (!location.search.includes("page=admin")) return;
-    if (getRole()) return;
-    // Block editor until panel password entered
-    showLogin();
     const root = document.getElementById("root");
+    if (getRole() === "admin" || getRole() === "owner") {
+      if (root) root.style.visibility = "";
+      return;
+    }
     if (root) root.style.visibility = "hidden";
-    const observer = new MutationObserver(() => {
-      if (getRole()) {
-        if (root) root.style.visibility = "";
-        observer.disconnect();
-      }
+    showLogin({
+      title: "Вход в редактор",
+      onSuccess: () => { if (root) root.style.visibility = ""; }
     });
-    observer.observe(document.body, { childList: true, subtree: true });
-    // Also watch session
-    const check = setInterval(() => {
-      if (getRole()) {
-        if (root) root.style.visibility = "";
-        clearInterval(check);
-      }
-    }, 300);
   }
 
   function init() {
     hookFooterLink();
     protectEditor();
-    if (getRole()) renderControls();
   }
 
   if (document.readyState === "loading") {
@@ -219,6 +212,5 @@
   } else {
     setTimeout(init, 200);
   }
-  const obs = new MutationObserver(hookFooterLink);
-  obs.observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(hookFooterLink).observe(document.body, { childList: true, subtree: true });
 })();
