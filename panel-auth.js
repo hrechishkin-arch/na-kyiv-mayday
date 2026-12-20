@@ -130,6 +130,7 @@
     if (role === "owner") {
       bar.innerHTML = `
         <span>Владелец</span>
+        <button type="button" id="md-editor">Редактор сайта</button>
         <button type="button" id="md-change-login">Сменить логин админа</button>
         <button type="button" id="md-change-admin">Сменить пароль админа</button>
         <button type="button" id="md-change-owner">Сменить супер-пароль</button>
@@ -137,6 +138,7 @@
         <button type="button" id="md-logout">Выйти</button>
       `;
       
+    bar.querySelector("#md-editor").onclick = () => { location.href = location.pathname + "?page=admin"; };
     bar.querySelector("#md-change-login").onclick = async () => {
       const cur = prompt("Супер-пароль:");
       if (!cur) return;
