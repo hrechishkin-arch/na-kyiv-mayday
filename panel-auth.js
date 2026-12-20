@@ -228,17 +228,21 @@
     const pwInput = form && form.querySelector('input[type="password"]');
     if (!form || !loginInput || !pwInput) return;
     form.noValidate = true;
-    loginInput.type = "text";
-    loginInput.placeholder = "Логин";
-    loginInput.dir = "ltr";
-    loginInput.style.direction = "ltr";
-    loginInput.style.textAlign = "left";
-    loginInput.setAttribute("dir", "ltr");
-    form.querySelectorAll("label").forEach(l => {
-      l.childNodes.forEach(n => {
-        if (n.nodeType === 3 && /почт/i.test(n.textContent)) n.textContent = "Логин";
+    const typing = document.activeElement === loginInput || document.activeElement === pwInput;
+    if (!typing && loginInput.type !== "text") loginInput.type = "text";
+    if (!loginInput.dataset.mdDir) {
+      loginInput.placeholder = "Логин";
+      loginInput.dir = "ltr";
+      loginInput.style.direction = "ltr";
+      loginInput.style.textAlign = "left";
+      loginInput.setAttribute("dir", "ltr");
+      loginInput.dataset.mdDir = "1";
+      form.querySelectorAll("label").forEach(l => {
+        l.childNodes.forEach(n => {
+          if (n.nodeType === 3 && /почт/i.test(n.textContent)) n.textContent = "Логин";
+        });
       });
-    });
+    }
     if (form.dataset.mdReady) return;
     form.dataset.mdReady = "1";
     form.addEventListener("submit", async (e) => {
@@ -312,5 +316,5 @@ function init() {
   }
   const obs = new MutationObserver(() => { hookFooterLink(); setupEditorLogin(); });
   obs.observe(document.body, { childList: true, subtree: true });
-  setInterval(setupEditorLogin, 400);
+  setInterval(setupEditorLogin, 1500);
 })();
