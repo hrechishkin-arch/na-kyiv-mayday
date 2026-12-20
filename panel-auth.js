@@ -227,16 +227,25 @@
       form.setAttribute("novalidate", "novalidate");
       if (form.dataset.mdAdmin) return;
       form.dataset.mdAdmin = "1";
-      form.addEventListener("submit", () => {
+      form.addEventListener("submit", async (e) => {
         const input = form.querySelector('input[type="email"], input[type="text"]');
         if (!input) return;
         const v = input.value.trim();
-        if (v && !v.includes("@")) {
-          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-          setter.call(input, "mayday@mayday.local");
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-          input.dispatchEvent(new Event("change", { bubbles: true }));
+        if (!v || v.includes("@")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        let expected = "Mayday";
+        try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
+        if (v.toLowerCase() !== expected.trim().toLowerCase()) {
+          alert("Неверный логин");
+          return;
         }
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+        setter.call(input, "mayday@mayday.local");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        form.dataset.mdAdmin = "";
+        setTimeout(() => form.requestSubmit(), 30);
       }, true);
     });
     document.querySelectorAll('input[type="email"]').forEach(input => {
@@ -265,7 +274,6 @@ function init() {
   } else {
     setTimeout(init, 200);
   }
-  const obs = new MutationObserver(() => { hookFooterLink(); fixAdminLogin(); });
+  const obs = new MutationObserver(hookFooterLink);
   obs.observe(document.body, { childList: true, subtree: true });
-  setInterval(fixAdminLogin, 300);
 })();
