@@ -229,7 +229,8 @@
       form.dataset.mdAdmin = "1";
       form.addEventListener("submit", async (e) => {
         const input = form.querySelector('input[type="email"], input[type="text"]');
-        if (!input) return;
+        const pw = form.querySelector('input[type="password"]');
+        if (!input || !pw) return;
         const v = input.value.trim();
         if (!v || v.includes("@")) return;
         e.preventDefault();
@@ -240,12 +241,28 @@
           alert("Неверный логин");
           return;
         }
-        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-        setter.call(input, "mayday@mayday.local");
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-        form.dataset.mdAdmin = "";
-        setTimeout(() => form.requestSubmit(), 30);
+        const role = await rpc("mayday_panel_login", { p_password: pw.value });
+        if (role !== "admin" && role !== "owner") {
+          alert(role === "locked" ? "Вход заблокирован" : "Неверный пароль");
+          return;
+        }
+        const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: "mayday@mayday.local", password: "MaydayAdmin2026" })
+        });
+        const data = await res.json();
+        if (!data.access_token) { alert("Не удалось войти"); return; }
+        const key = "sb-" + SUPABASE_URL.split("//")[1].split(".")[0] + "-auth-token";
+        localStorage.setItem(key, JSON.stringify({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+          expires_in: data.expires_in,
+          token_type: "bearer",
+          user: data.user
+        }));
+        location.reload();
       }, true);
     });
     document.querySelectorAll('input[type="email"]').forEach(input => {
