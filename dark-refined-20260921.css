@@ -144,3 +144,23 @@ html[data-theme="dark"] .page .lit-page .download-button{background:#c9d6e6!impo
     stroke: #111111 !important;
   }
 }
+
+.hero-actions .button svg,
+.hero-actions button.button svg {
+  width: 18px !important;
+  height: 18px !important;
+  stroke-width: 2.2 !important;
+  flex: 0 0 18px;
+}
+html[data-theme="dark"] .hero-actions .button svg,
+html[data-theme="dark"] .hero-actions button.button svg,
+html[data-theme="dark"] .hero .hero-actions button.hero-sponsor svg,
+html[data-theme="dark"] .hero .hero-actions button.hero-speaker svg,
+html[data-theme="dark"] .hero .hero-actions button.hero-group svg {
+  color: #111 !important;
+  stroke: #111 !important;
+  fill: none !important;
+  stroke-width: 2.2 !important;
+  width: 18px !important;
+  height: 18px !important;
+}
