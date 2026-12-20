@@ -179,9 +179,12 @@
   
   function protectEditor() {
     if (!location.search.includes("page=admin")) return;
-    if (sessionStorage.getItem("mayday-editor-ok") === "1") return;
     const root = document.getElementById("root");
-    if (root) root.style.visibility = "hidden";
+    if (root) {
+      root.style.visibility = "hidden";
+      root.style.pointerEvents = "none";
+    }
+    if (document.getElementById("mayday-login-modal")) return;
     if (document.getElementById("mayday-login-modal")) return;
     const modal = document.createElement("div");
     modal.id = "mayday-login-modal";
@@ -245,5 +248,10 @@ function init() {
   } else {
     setTimeout(init, 200);
   }
-  new MutationObserver(hookFooterLink).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => {
+    hookFooterLink();
+    if (location.search.includes("page=admin") && !document.getElementById("mayday-login-modal") && sessionStorage.getItem("mayday-editor-ok") !== "1") {
+      protectEditor();
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 })();
