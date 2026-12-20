@@ -48,7 +48,7 @@
       <div class="mayday-login-backdrop"></div>
       <div class="mayday-login-box">
         <h3>${opts.title || "Вход"}</h3>
-        <input type="password" id="mayday-login-pw" placeholder="Пароль" autocomplete="current-password">
+        <input type="password" id="mayday-login-pw" placeholder="${opts.placeholder || "Пароль"}" autocomplete="current-password">
         <div class="mayday-login-actions">
           <button type="button" id="mayday-login-btn">Войти</button>
           <button type="button" id="mayday-login-cancel">Отмена</button>
@@ -161,7 +161,11 @@
         alert(ok ? (block ? "Админы заблокированы" : "Админы разблокированы") : "Неверный пароль");
       } catch (e) { alert("Ошибка: " + e.message); }
     };
-    bar.querySelector("#md-logout").onclick = () => { setRole(null); bar.remove(); };
+    bar.querySelector("#md-logout").onclick = () => {
+      setRole(null);
+      bar.remove();
+      if (location.search.includes("page=admin")) protectEditor();
+    };
   }
 
   function hookFooterLink() {
@@ -198,6 +202,7 @@
     if (root) root.style.visibility = "hidden";
     showLogin({
       title: "Вход в редактор",
+      placeholder: "Пароль админа",
       onSuccess: () => { if (root) root.style.visibility = ""; }
     });
   }
