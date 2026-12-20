@@ -270,22 +270,23 @@
         const role = await rpc("mayday_panel_login", { p_password: password });
         if (role === "locked") {
           msg.style.color = "#c00";
-          msg.textContent = "Вход заблокирован. Повторите через час.";
+          msg.textContent = "Вход заблокирован на час";
           return;
         }
         let expected = "Mayday";
         try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
         const loginOk = login.toLowerCase() === expected.trim().toLowerCase();
-        if (!loginOk && role !== "owner") {
-          let again = role;
-          if (role === "admin") again = await rpc("mayday_panel_login", { p_password: "___bad___" });
+        if (role === "owner" || (role === "admin" && loginOk)) {
+          // success path continues below
+        } else {
+          if (role === "admin") await rpc("mayday_panel_login", { p_password: "___bad___" });
+          let left = null;
+          try { left = await rpc("mayday_panel_attempts", {}); } catch (err) {}
+          const n = Number(left);
           msg.style.color = "#c00";
-          msg.textContent = again === "locked" ? "Вход заблокирован. Повторите через час." : "Неверный логин";
-          return;
-        }
-        if (role !== "admin" && role !== "owner") {
-          msg.style.color = "#c00";
-          msg.textContent = "Неверный пароль";
+          if (n >= 5) msg.textContent = "Вход заблокирован на час";
+          else if (Number.isFinite(n)) msg.textContent = (loginOk ? "Неверный пароль" : "Неверный логин") + ". Осталось попыток: " + (5 - n);
+          else msg.textContent = loginOk ? "Неверный пароль" : "Неверный логин";
           return;
         }
         const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
