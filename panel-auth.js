@@ -277,7 +277,20 @@
     });
   }
 
+
+  function lockPublicSignup() {
+    if (!location.search.includes("page=admin")) return;
+    document.querySelectorAll("button, a").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (/создать учётную запись|создать учетную запись|forgot|забыли пароль/i.test(t)) {
+        el.style.display = "none";
+        el.disabled = true;
+      }
+    });
+  }
+
 function init() {
+    lockPublicSignup();
     fixEditorForm();
     
     
