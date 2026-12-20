@@ -164,3 +164,22 @@ html[data-theme="dark"] .hero .hero-actions button.hero-group svg {
   width: 18px !important;
   height: 18px !important;
 }
+
+/* Dark theme: visible text and identical arrows on all banner buttons */
+html[data-theme="dark"] .hero .hero-actions button.hero-sponsor,
+html[data-theme="dark"] .hero .hero-actions button.hero-speaker,
+html[data-theme="dark"] .hero .hero-actions button.hero-group {
+  background: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border-color: #ffffff !important;
+}
+html[data-theme="dark"] .hero .hero-actions button svg,
+html[data-theme="dark"] .hero .hero-actions button svg path {
+  stroke: #111111 !important;
+  color: #111111 !important;
+  fill: none !important;
+  stroke-width: 2.2 !important;
+  width: 18px !important;
+  height: 18px !important;
+}
