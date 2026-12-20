@@ -222,15 +222,7 @@
         });
       }
     });
-    form.addEventListener("submit", () => {
-      const v = emailInput.value.trim();
-      if (v.toLowerCase() === "mayday") {
-        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-        setter.call(emailInput, "mayday@mayday.local");
-        emailInput.dispatchEvent(new Event("input", { bubbles: true }));
-        emailInput.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    }, true);
+
   }
 
 
@@ -238,7 +230,20 @@
   
   
   
-  function fixEditorForm() {
+  
+  function lockPublicSignup() {
+    if (!location.search.includes("page=admin")) return;
+    document.querySelectorAll("button, a").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (/создать учётную запись|создать учетную запись|забыли пароль/i.test(t)) {
+        el.style.display = "none";
+        el.setAttribute("hidden", "hidden");
+        el.disabled = true;
+      }
+    });
+  }
+
+function fixEditorForm() {
     if (!location.search.includes("page=admin")) return;
     document.querySelectorAll("form").forEach(form => {
       form.noValidate = true;
