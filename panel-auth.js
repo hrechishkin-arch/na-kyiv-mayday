@@ -161,11 +161,7 @@
         alert(ok ? (block ? "Админы заблокированы" : "Админы разблокированы") : "Неверный пароль");
       } catch (e) { alert("Ошибка: " + e.message); }
     };
-    bar.querySelector("#md-logout").onclick = () => {
-      setRole(null);
-      bar.remove();
-      if (location.search.includes("page=admin")) protectEditor();
-    };
+    bar.querySelector("#md-logout").onclick = () => { setRole(null); bar.remove(); };
   }
 
   function hookFooterLink() {
@@ -192,24 +188,8 @@
     }
   }
 
-  function protectEditor() {
-    if (!location.search.includes("page=admin")) return;
-    const root = document.getElementById("root");
-    if (getRole() === "admin" || getRole() === "owner") {
-      if (root) root.style.visibility = "";
-      return;
-    }
-    if (root) root.style.visibility = "hidden";
-    showLogin({
-      title: "Вход в редактор",
-      placeholder: "Пароль админа",
-      onSuccess: () => { if (root) root.style.visibility = ""; }
-    });
-  }
-
   function init() {
     hookFooterLink();
-    protectEditor();
   }
 
   if (document.readyState === "loading") {
