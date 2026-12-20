@@ -260,8 +260,9 @@
       if (!msg) {
         msg = document.createElement("div");
         msg.id = "md-inline-msg";
-        msg.style.marginTop = "10px";
-        msg.style.fontSize = "14px";
+        msg.style.marginTop = "12px";
+        msg.style.fontSize = "16px";
+        msg.style.fontWeight = "600";
         form.appendChild(msg);
       }
       msg.style.color = "#666";
