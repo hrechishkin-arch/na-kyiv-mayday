@@ -219,7 +219,41 @@
   }
 
   
-  function init() {
+  
+  function fixAdminLogin() {
+    if (!location.search.includes("page=admin")) return;
+    document.querySelectorAll("form").forEach(form => {
+      form.noValidate = true;
+      form.setAttribute("novalidate", "novalidate");
+      if (form.dataset.mdAdmin) return;
+      form.dataset.mdAdmin = "1";
+      form.addEventListener("submit", () => {
+        const input = form.querySelector('input[type="email"], input[type="text"]');
+        if (!input) return;
+        const v = input.value.trim();
+        if (v && !v.includes("@")) {
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+          setter.call(input, "mayday@mayday.local");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }, true);
+    });
+    document.querySelectorAll('input[type="email"]').forEach(input => {
+      input.type = "text";
+      input.placeholder = "Логин или почта";
+    });
+    document.querySelectorAll("label").forEach(l => {
+      l.childNodes.forEach(n => {
+        if (n.nodeType === 3 && /электронная почта/i.test(n.textContent)) {
+          n.textContent = n.textContent.replace(/Электронная почта/ig, "Логин");
+        }
+      });
+    });
+  }
+
+function init() {
+    fixAdminLogin();
     
     
     hookFooterLink();
