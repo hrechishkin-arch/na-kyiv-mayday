@@ -525,3 +525,5 @@ a.shop-order.mko-contact{
   position:relative;
   z-index:1;
 }
+
+.hero-actions button.button { border: 0; font: inherit; cursor: pointer; }

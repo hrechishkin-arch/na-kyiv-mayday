@@ -35375,32 +35375,28 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "hero-bottom",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: t.intro }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "hero-actions", children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
 										className: "button light",
-										href: "https://t.me/mayday_NA_online",
-										target: "_blank",
-										rel: "noopener noreferrer",
+										onClick: () => window.open("https://t.me/mayday_NA_online", "_blank", "noopener"),
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: "hero-cta-mark", src: "./mayday-btn2.png", alt: "" }), "Mayday online", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 18 })]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
 										className: "button light hero-sponsor",
-										href: telegramHref(settings.community && settings.community.sponsorContact, "https://t.me/mayday"),
-										target: "_blank",
-										rel: "noopener noreferrer",
+										onClick: () => window.open(telegramHref(settings.community && settings.community.sponsorContact, "https://t.me/mayday"), "_blank", "noopener"),
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: "hero-cta-mark", src: "./mayday-btn2.png", alt: "" }), t.sponsorBtn || (lang==="uk"?"Спонсор":lang==="en"?"Sponsor":"Спонсор"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 18 })]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
 										className: "button light hero-speaker",
-										href: telegramHref(settings.community && settings.community.speakerContact, "https://t.me/mayday"),
-										target: "_blank",
-										rel: "noopener noreferrer",
+										onClick: () => window.open(telegramHref(settings.community && settings.community.speakerContact, "https://t.me/mayday"), "_blank", "noopener"),
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: "hero-cta-mark", src: "./mayday-btn2.png", alt: "" }), t.speakerBtn || (lang==="uk"?"Спікерські":lang==="en"?"Speakers":"Спикерские"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 18 })]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
 										className: "button light hero-group",
-										href: telegramHref((settings.community&&settings.community.groupContact)||settings.community.sellerContact, "https://t.me/mayday"),
-										target: "_blank",
-										rel: "noopener noreferrer",
+										onClick: () => window.open(telegramHref((settings.community&&settings.community.groupContact)||settings.community.sellerContact, "https://t.me/mayday"), "_blank", "noopener"),
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { className: "hero-cta-mark", src: "./mayday-btn2.png", alt: "" }), t.groupBtn || (lang==="uk"?"Зв’язок із групою":lang==="en"?"Contact the group":"Связь с группой"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { size: 18 })]
 									})
 									] })]
