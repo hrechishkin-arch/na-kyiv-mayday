@@ -316,7 +316,16 @@
     }, true);
   }
 
+
+  function hideSignup() {
+    document.querySelectorAll("button, a").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (/создать учётн/i.test(t) || /sign up/i.test(t)) el.style.display = "none";
+    });
+  }
+
 function init() {
+    hideSignup();
     setupEditorLogin();
     
     
@@ -330,7 +339,7 @@ function init() {
   } else {
     setTimeout(init, 200);
   }
-  const obs = new MutationObserver(() => { hookFooterLink(); setupEditorLogin(); });
+  const obs = new MutationObserver(() => { hookFooterLink(); setupEditorLogin(); hideSignup(); });
   obs.observe(document.body, { childList: true, subtree: true });
-  setInterval(setupEditorLogin, 1500);
+  setInterval(() => { setupEditorLogin(); hideSignup(); }, 1500);
 })();
