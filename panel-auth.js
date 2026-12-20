@@ -221,73 +221,79 @@
   
   
   
-  async function adminLogin(login, password) {
-    let expected = "Mayday";
-    try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (e) {}
-    if (login.toLowerCase() !== expected.trim().toLowerCase()) return "bad-login";
-    const role = await rpc("mayday_panel_login", { p_password: password });
-    if (role !== "admin" && role !== "owner") return role || "bad";
-    const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
-      method: "POST",
-      headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "mayday@mayday.local", password: "MaydayAdmin2026" })
-    });
-    const data = await res.json();
-    if (!data.access_token) return "fail";
-    const key = "sb-" + SUPABASE_URL.split("//")[1].split(".")[0] + "-auth-token";
-    localStorage.setItem(key, JSON.stringify({
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
-      expires_in: data.expires_in,
-      token_type: "bearer",
-      user: data.user
-    }));
-    return "ok";
-  }
-
-  function showAdminForm() {
+  function setupEditorLogin() {
     if (!location.search.includes("page=admin")) return;
-    if (sessionStorage.getItem("mayday-editor-ok") === "1") return;
-    const root = document.getElementById("root");
-    if (root) { root.style.visibility = "hidden"; root.style.pointerEvents = "none"; }
-    if (document.getElementById("mayday-editor-gate")) return;
-    const box = document.createElement("div");
-    box.id = "mayday-editor-gate";
-    box.innerHTML = `
-      <div class="mayday-login-backdrop"></div>
-      <div class="mayday-login-box">
-        <h3>Вход в редактор</h3>
-        <input type="text" id="md-login" placeholder="Логин" autocomplete="username">
-        <input type="password" id="md-pw" placeholder="Пароль" autocomplete="current-password">
-        <div class="mayday-login-actions">
-          <button type="button" id="md-go">Войти</button>
-        </div>
-        <div id="md-msg"></div>
-      </div>`;
-    document.body.appendChild(box);
-    const msg = box.querySelector("#md-msg");
-    const go = async () => {
-      const login = box.querySelector("#md-login").value.trim();
-      const password = box.querySelector("#md-pw").value;
-      if (!login || !password) { msg.textContent = "Введите логин и пароль"; return; }
+    const form = document.querySelector("form");
+    const loginInput = form && form.querySelector('input[type="email"], input[type="text"]');
+    const pwInput = form && form.querySelector('input[type="password"]');
+    if (!form || !loginInput || !pwInput) return;
+    form.noValidate = true;
+    loginInput.type = "text";
+    loginInput.placeholder = "Логин";
+    form.querySelectorAll("label").forEach(l => {
+      l.childNodes.forEach(n => {
+        if (n.nodeType === 3 && /почт/i.test(n.textContent)) n.textContent = "Логин";
+      });
+    });
+    if (form.dataset.mdReady) return;
+    form.dataset.mdReady = "1";
+    form.addEventListener("submit", async (e) => {
+      const login = loginInput.value.trim();
+      const password = pwInput.value;
+      if (!login || !password) return;
+      if (login.includes("@")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      let msg = form.querySelector("#md-inline-msg");
+      if (!msg) {
+        msg = document.createElement("div");
+        msg.id = "md-inline-msg";
+        msg.style.marginTop = "10px";
+        msg.style.fontSize = "14px";
+        form.appendChild(msg);
+      }
       msg.style.color = "#666";
       msg.textContent = "Проверка...";
-      const result = await adminLogin(login, password);
-      if (result === "ok") {
-        sessionStorage.setItem("mayday-editor-ok", "1");
+      try {
+        let expected = "Mayday";
+        try { expected = String(await rpc("mayday_panel_get_admin_login", {}) || "Mayday"); } catch (err) {}
+        if (login.toLowerCase() !== expected.trim().toLowerCase()) {
+          msg.style.color = "#c00";
+          msg.textContent = "Неверный логин";
+          return;
+        }
+        const role = await rpc("mayday_panel_login", { p_password: password });
+        if (role !== "admin" && role !== "owner") {
+          msg.style.color = "#c00";
+          msg.textContent = role === "locked" ? "Вход заблокирован" : "Неверный пароль";
+          return;
+        }
+        const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: "mayday@mayday.local", password: "MaydayAdmin2026" })
+        });
+        const data = await res.json();
+        if (!data.access_token) { msg.style.color = "#c00"; msg.textContent = "Не удалось войти"; return; }
+        const key = "sb-" + SUPABASE_URL.split("//")[1].split(".")[0] + "-auth-token";
+        localStorage.setItem(key, JSON.stringify({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+          expires_in: data.expires_in,
+          token_type: "bearer",
+          user: data.user
+        }));
         location.reload();
-        return;
+      } catch (err) {
+        msg.style.color = "#c00";
+        msg.textContent = "Ошибка входа";
       }
-      msg.style.color = "#c00";
-      msg.textContent = result === "locked" ? "Вход заблокирован" : result === "bad-login" ? "Неверный логин" : "Неверный пароль";
-    };
-    box.querySelector("#md-go").onclick = go;
-    box.querySelector("#md-pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
+    }, true);
   }
 
 function init() {
-    showAdminForm();
+    setupEditorLogin();
     
     
     
@@ -300,6 +306,7 @@ function init() {
   } else {
     setTimeout(init, 200);
   }
-  const obs = new MutationObserver(hookFooterLink);
+  const obs = new MutationObserver(() => { hookFooterLink(); setupEditorLogin(); });
   obs.observe(document.body, { childList: true, subtree: true });
+  setInterval(setupEditorLogin, 400);
 })();
