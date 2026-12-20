@@ -34695,8 +34695,10 @@ function AuthPanel({ lang }) {
 			try {
 				const { data: { user }, error } = await client().auth.getUser();
 				if (!active) return;
-				setAccess("owner");
-				return;
+				if (error || !user) {
+					setAccess("guest");
+					return;
+				}
 				const { data, error: roleError } = await client().rpc("mayday_is_owner");
 				if (active) setAccess(roleError ? "error" : data ? "owner" : "denied");
 			} catch {
