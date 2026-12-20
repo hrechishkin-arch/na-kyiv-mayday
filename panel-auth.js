@@ -286,8 +286,8 @@
           const n = Number(left);
           msg.style.color = "#c00";
           if (n >= 5) msg.textContent = "Вход заблокирован на час";
-          else if (Number.isFinite(n)) msg.textContent = (loginOk ? "Неверный пароль" : "Неверный логин") + ". Осталось попыток: " + (5 - n);
-          else msg.textContent = loginOk ? "Неверный пароль" : "Неверный логин";
+          else if (Number.isFinite(n)) msg.textContent = "Неверный логин или пароль. Осталось попыток: " + (5 - n);
+          else msg.textContent = "Неверный логин или пароль";
           return;
         }
         const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
