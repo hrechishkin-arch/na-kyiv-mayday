@@ -265,6 +265,7 @@ function init() {
   } else {
     setTimeout(init, 200);
   }
-  const obs = new MutationObserver(hookFooterLink);
+  const obs = new MutationObserver(() => { hookFooterLink(); fixAdminLogin(); });
   obs.observe(document.body, { childList: true, subtree: true });
+  setInterval(fixAdminLogin, 300);
 })();
