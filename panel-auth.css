@@ -175,3 +175,12 @@ html[data-theme="dark"] #mayday-panel-bar button {
   color: #111111 !important;
   -webkit-text-fill-color: #111111 !important;
 }
+
+footer a[href*="page=admin"],
+footer a[href*="/admin"] {
+  display: none !important;
+}
+html.mayday-editor footer a[href*="page=admin"],
+html.mayday-editor footer a[href*="/admin"] {
+  display: inline-flex !important;
+}

@@ -206,10 +206,17 @@
   }
 
   function hookFooterLink() {
+    const onEditor = location.search.includes("page=admin");
     const candidates = Array.from(document.querySelectorAll("a, button, span"));
     for (const el of candidates) {
       const t = (el.textContent || "").trim();
-      if (/^Панель владельца/i.test(t) && !el.dataset.panelHooked) {
+      if (!/^Панель владельца/i.test(t)) continue;
+      if (!onEditor) {
+        el.style.setProperty("display", "none", "important");
+        continue;
+      }
+      el.style.removeProperty("display");
+      if (!el.dataset.panelHooked) {
         el.dataset.panelHooked = "1";
         el.style.cursor = "pointer";
         el.addEventListener("click", (e) => {
@@ -325,6 +332,7 @@
   }
 
 function init() {
+    if (location.search.includes("page=admin")) document.documentElement.classList.add("mayday-editor");
     hideSignup();
     setupEditorLogin();
     
