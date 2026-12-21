@@ -33805,7 +33805,7 @@ function CommunityManager({ kind, initial, lang, reload }) {
 //#region src/cms-i18n.ts
 var cmsCopy = {
 	ru: {
-		panel: "Админ панель",
+		panel: "Панель владельца",
 		intro: "Управляйте сайтом самостоятельно. Изменения сохраняются и появляются на сайте сразу.",
 		loginTitle: "Вход владельца",
 		loginInfo: "Войдите своим аккаунтом ChatGPT. Это только подтверждение личности: открывать чат или обращаться к ассистенту не нужно.",
@@ -33848,7 +33848,7 @@ var cmsCopy = {
 		scope: "Здесь доступны новости, PDF, тексты, название, логотип и оба баннера. Настройки хостинга и структура страниц управляются отдельно."
 	},
 	uk: {
-		panel: "Адмін панель",
+		panel: "Панель власника",
 		intro: "Керуйте сайтом самостійно. Зміни зберігаються й одразу з’являються на сайті.",
 		loginTitle: "Вхід власника",
 		loginInfo: "Увійдіть своїм обліковим записом ChatGPT. Це лише підтвердження особи: відкривати чат або звертатися до асистента не потрібно.",
@@ -33891,7 +33891,7 @@ var cmsCopy = {
 		scope: "Тут доступні новини, PDF, тексти, назва, логотип і обидва банери. Налаштування хостингу та структура сторінок керуються окремо."
 	},
 	en: {
-		panel: "Admin panel",
+		panel: "Owner dashboard",
 		intro: "Manage your site independently. Saved changes appear on the site immediately.",
 		loginTitle: "Owner sign-in",
 		loginInfo: "Sign in with your ChatGPT account to verify your identity. You do not need to open a chat or contact the assistant.",
@@ -35464,7 +35464,7 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 						className: "eyebrow",
 						children: t.city
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: section === "admin" ? c.panel : section === "schedule" ? ct.schedule : section === "shop" ? ct.shop : t[section] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: section === "admin" ? (lang==="uk"?"Адмін панель":lang==="en"?"Admin panel":"Админ панель") : section === "schedule" ? ct.schedule : section === "shop" ? ct.shop : t[section] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "page-intro",
 						children: section === "literature" ? t.resourceText : section === "news" ? t.newsText : ""
