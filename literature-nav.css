@@ -652,3 +652,48 @@ html[data-theme=dark] .fp-time { color: #c8cdd4; }
 }
 .audio-book-chapters { padding: 8px 12px 14px; }
 .audio-book-chapters .resource-link { border: 0; box-shadow: none; padding: 8px 4px; }
+
+/* Mobile: compact audio player, no overflow or overlap */
+@media (max-width: 480px) {
+  .full-player {
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    margin: 8px 0 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  .full-player .fp-play,
+  .full-player .fp-mute {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 14px !important;
+  }
+  .full-player .fp-seek {
+    flex: 1 1 auto !important;
+    min-width: 50px !important;
+  }
+  .full-player .fp-time {
+    min-width: 52px !important;
+    font-size: 11px !important;
+    flex: 0 0 auto !important;
+  }
+  /* Hide volume slider on phones — use device volume */
+  .full-player .fp-vol {
+    display: none !important;
+  }
+}
+
+/* Prevent download button from being covered by player on mobile */
+@media (max-width: 480px) {
+  .audio-book-chapters .resource-link,
+  .lit-block .resource-link {
+    overflow: visible !important;
+  }
+  .full-player {
+    position: relative;
+    z-index: 1;
+  }
+}
