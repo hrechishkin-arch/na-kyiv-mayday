@@ -377,7 +377,6 @@
 // Group audiobooks by book title
 (function () {
   function groupAudios() {
-    return;
     if (!location.search.includes('page=literature')) return;
     const block = Array.from(document.querySelectorAll('.lit-block')).find(b =>
       /Аудио/i.test(b.querySelector('.subhead')?.textContent || '')
@@ -413,7 +412,11 @@
       const list = document.createElement('div');
       list.className = 'audio-book-chapters';
       list.style.display = 'none';
-      chapters.forEach(ch => list.appendChild(ch));
+      chapters.forEach(ch => {
+        const h = ch.querySelector('h2');
+        if (h && h.textContent.trim() === book) h.style.display = 'none';
+        list.appendChild(ch);
+      });
 
       header.addEventListener('click', () => {
         const open = list.style.display !== 'none';
