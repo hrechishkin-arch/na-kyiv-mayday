@@ -239,7 +239,7 @@
       title: title,
       artist: 'Mayday \u2014 \u0410\u043d\u043e\u043d\u0438\u043c\u043d\u044b\u0435 \u041d\u0430\u0440\u043a\u043e\u043c\u0430\u043d\u044b',
       artwork: [
-        { src: './mayday-lock-artwork.png', sizes: '512x512', type: 'image/png' }
+        { src: './mayday-lock-artwork.png?v=white1', sizes: '512x512', type: 'image/png' }
       ]
     });
   }
