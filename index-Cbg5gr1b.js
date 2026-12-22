@@ -32836,12 +32836,16 @@ async function api(url, options = {}) {
 	}
 
 	if (url.startsWith("/api/audiobooks")) {
+		const normalize = (list) => (list || []).map((b) => {
+			const chapters = Array.isArray(b.chapters) && b.chapters.length ? b.chapters : (b.object_key ? [{ id: b.id + "-ch", title: b.title, object_key: b.object_key, size: b.size || 0 }] : []);
+			return { ...b, chapters };
+		});
 		if (method === "GET") {
 			const row = checked(await db.from("mayday_settings").select("value").eq("key", "content").maybeSingle());
 			return {
 				title: row?.value?._audioSection?.title || "",
 				intro: row?.value?._audioSection?.intro || "",
-				books: Array.isArray(row?.value?._audiobooks) ? row.value._audiobooks : []
+				books: normalize(Array.isArray(row?.value?._audiobooks) ? row.value._audiobooks : [])
 			};
 		}
 		if (!(options.body instanceof FormData)) {
@@ -32856,57 +32860,70 @@ async function api(url, options = {}) {
 				}));
 				return { ok: true };
 			}
-			const books = await loadAudioBooks();
+			const books = normalize(await loadAudioBooks());
 			if (method === "DELETE") {
-				const gone = books.find((x) => x.id === data.id);
-				await saveAudioBooks(books.filter((x) => x.id !== data.id));
-				if (gone && gone.object_key && !/^https?:\/\//.test(gone.object_key)) {
-					await db.storage.from("mayday-images").remove([gone.object_key]);
+				const i = books.findIndex((x) => x.id === data.id);
+				if (i < 0) throw Error("Книга не найдена");
+				const book = books[i];
+				if (data.chapterId) {
+					const ch = (book.chapters || []).find((c) => c.id === data.chapterId);
+					book.chapters = (book.chapters || []).filter((c) => c.id !== data.chapterId);
+					books[i] = book;
+					await saveAudioBooks(books);
+					if (ch && ch.object_key && !/^https?:\/\//.test(ch.object_key)) await db.storage.from("mayday-images").remove([ch.object_key]);
+					return book;
 				}
+				await saveAudioBooks(books.filter((x) => x.id !== data.id));
+				const keys = (book.chapters || []).map((c) => c.object_key).filter((k) => k && !/^https?:\/\//.test(k));
+				if (book.object_key && !/^https?:\/\//.test(book.object_key)) keys.push(book.object_key);
+				if (keys.length) await db.storage.from("mayday-images").remove(keys);
 				return { ok: true };
 			}
 			const i = books.findIndex((x) => x.id === data.id);
-			if (i < 0) throw Error("invalid");
+			if (i < 0) throw Error("Книга не найдена");
 			books[i] = { ...books[i], archived: !!data.archived, updated_at: new Date().toISOString() };
 			await saveAudioBooks(books);
 			return books[i];
 		}
 		const form = options.body;
+		const books = normalize(await loadAudioBooks());
+		const action = String(form.get("action") || "book");
+		if (action === "chapter") {
+			const bookId = String(form.get("bookId") || "");
+			const i = books.findIndex((x) => x.id === bookId);
+			if (i < 0) throw Error("Сначала сохраните книгу");
+			const files = form.getAll ? form.getAll("files") : [form.get("file")];
+			const list = files.filter((f) => f && f.size > 0 && f.name);
+			if (!list.length) throw Error("Выберите аудиофайлы");
+			const custom = String(form.get("chapterTitle") || "").trim();
+			for (const file of list) {
+				const uploaded = await uploadProductImage(file);
+				const name = custom && list.length === 1 ? custom : file.name.replace(/\.[^.]+$/, "");
+				books[i].chapters.push({
+					id: crypto.randomUUID(),
+					title: name.slice(0, 180),
+					object_key: uploaded.path,
+					size: file.size
+				});
+			}
+			books[i].updated_at = new Date().toISOString();
+			await saveAudioBooks(books);
+			return books[i];
+		}
 		const id = String(form.get("id") || "");
 		const title = String(form.get("title") || "").trim().slice(0, 180);
 		if (!title) throw Error("Укажите название");
 		const description = String(form.get("description") || "").slice(0, 2000);
-		const file = form.get("file");
-		const hasFile = file && typeof file === "object" && file.size > 0 && file.name;
-		const books = await loadAudioBooks();
 		const i = books.findIndex((x) => x.id === id);
-		if (!id || i < 0) {
-			if (!hasFile) throw Error("Выберите аудиофайл");
-			const uploaded = await uploadProductImage(file);
-			const item = {
-				id: crypto.randomUUID(),
-				title,
-				description,
-				language: "ru",
-				object_key: uploaded.path,
-				size: file.size,
-				archived: false,
-				kind: "audio",
-				updated_at: new Date().toISOString()
-			};
+		if (i < 0) {
+			const item = { id: crypto.randomUUID(), title, description, language: "ru", archived: false, kind: "audio", chapters: [], updated_at: new Date().toISOString() };
 			books.unshift(item);
 			await saveAudioBooks(books);
 			return item;
 		}
-		const next = { ...books[i], title, description, updated_at: new Date().toISOString() };
-		if (hasFile) {
-			const uploaded = await uploadProductImage(file);
-			next.object_key = uploaded.path;
-			next.size = file.size;
-		}
-		books[i] = next;
+		books[i] = { ...books[i], title, description, updated_at: new Date().toISOString() };
 		await saveAudioBooks(books);
-		return next;
+		return books[i];
 	}
 	if (url.startsWith("/api/literature")) {
 		if (method === "GET") {
@@ -34542,7 +34559,8 @@ function AudioManager({ lang, reload }) {
 	const [id, setId] = (0, import_react.useState)("");
 	const [title, setTitle] = (0, import_react.useState)("");
 	const [description, setDescription] = (0, import_react.useState)("");
-	const [file, setFile] = (0, import_react.useState)(null);
+	const [chapterTitle, setChapterTitle] = (0, import_react.useState)("");
+	const [files, setFiles] = (0, import_react.useState)([]);
 	const [fileKey, setFileKey] = (0, import_react.useState)(0);
 	const state = useSave(lang, async () => { await load(); if (reload) await reload(); });
 	async function load() {
@@ -34552,11 +34570,10 @@ function AudioManager({ lang, reload }) {
 		setSectionIntro(data.intro || "");
 	}
 	(0, import_react.useEffect)(() => { load(); }, []);
-	function reset() {
-		setId(""); setTitle(""); setDescription(""); setFile(null); setFileKey((k) => k + 1);
-	}
+	const book = books.find((b) => b.id === id);
+	function reset() { setId(""); setTitle(""); setDescription(""); setChapterTitle(""); setFiles([]); setFileKey((k) => k + 1); }
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: lang==="uk"?"Аудіолітература":lang==="en"?"Audio literature":"Аудиолитература" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Аудиолитература" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { className: "manage-form", onSubmit: (e) => { e.preventDefault(); state.run(async () => { await send("/api/audiobooks", { sectionTitle, sectionIntro }, "PUT"); }); }, children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Название раздела", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { maxLength: 180, value: sectionTitle, onChange: (e) => setSectionTitle(e.target.value) })] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Описание раздела", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { rows: 2, maxLength: 500, value: sectionIntro, onChange: (e) => setSectionIntro(e.target.value) })] }),
@@ -34565,26 +34582,44 @@ function AudioManager({ lang, reload }) {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "manage-list", children: books.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "manage-row", children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: (item.description || "Без описания") + (item.archived ? " · Снято" : "") })
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: ((item.chapters || []).length) + " глав · " + (item.description || "Без описания") })
 			] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: state.busy, onClick: () => { setId(item.id); setTitle(item.title); setDescription(item.description || ""); setFile(null); setFileKey((k)=>k+1); }, children: "Изменить" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: state.busy, onClick: () => state.run(async () => { await send("/api/audiobooks", { id: item.id, archived: !item.archived }, "PATCH"); }), children: item.archived ? "Опубликовать" : "Снять" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: state.busy, onClick: () => { if (!confirm("Удалить книгу?")) return; state.run(async () => { await send("/api/audiobooks", { id: item.id }, "DELETE"); }); }, children: "Удалить" })
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: () => { setId(item.id); setTitle(item.title); setDescription(item.description || ""); }, children: "Главы" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: state.busy, onClick: () => { if (!confirm("Удалить книгу и все главы?")) return; state.run(async () => { await send("/api/audiobooks", { id: item.id }, "DELETE"); if (id === item.id) reset(); }); }, children: "Удалить" })
 		] }, item.id)) }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: state.busy, onClick: reset, children: "Новая книга" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: reset, children: "Новая книга" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { className: "manage-form", onSubmit: (e) => { e.preventDefault(); state.run(async () => {
 			const form = new FormData();
+			form.set("action", "book");
 			if (id) form.set("id", id);
 			form.set("title", title);
 			form.set("description", description);
-			if (file) form.set("file", file);
-			await api("/api/audiobooks", { method: id ? "PUT" : "POST", body: form });
-			reset();
+			const saved = await api("/api/audiobooks", { method: "POST", body: form });
+			if (saved && saved.id) setId(saved.id);
 		}); }, children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Название книги", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { maxLength: 180, value: title, onChange: (e) => setTitle(e.target.value), required: true })] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Описание", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { rows: 3, maxLength: 2000, value: description, onChange: (e) => setDescription(e.target.value) })] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Аудиофайл MP3", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { key: fileKey, type: "file", accept: "audio/mpeg,audio/mp4,audio/ogg,.mp3,.m4a,.ogg", onChange: (e) => setFile(e.target.files && e.target.files[0]) })] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { disabled: state.busy, children: id ? "Сохранить книгу" : "Добавить книгу" })
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Описание", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { rows: 2, maxLength: 2000, value: description, onChange: (e) => setDescription(e.target.value) })] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { disabled: state.busy, children: id ? "Сохранить книгу" : "Создать книгу" })
+		] }),
+		book && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "manage-form", children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: ["Главы: ", book.title] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "manage-list", children: (book.chapters || []).map((ch, n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "manage-row", children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: (n + 1) + ". " + ch.title })] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: state.busy, onClick: () => state.run(async () => { await send("/api/audiobooks", { id: book.id, chapterId: ch.id }, "DELETE"); }), children: "Удалить главу" })
+			] }, ch.id)) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { onSubmit: (e) => { e.preventDefault(); state.run(async () => {
+				const form = new FormData();
+				form.set("action", "chapter");
+				form.set("bookId", book.id);
+				form.set("chapterTitle", chapterTitle);
+				files.forEach((f) => form.append("files", f));
+				await api("/api/audiobooks", { method: "POST", body: form });
+				setChapterTitle(""); setFiles([]); setFileKey((k) => k + 1);
+			}); }, children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Название главы, если файл один", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { maxLength: 180, value: chapterTitle, onChange: (e) => setChapterTitle(e.target.value) })] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Аудиофайлы, можно несколько", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { key: fileKey, type: "file", multiple: true, accept: "audio/mpeg,audio/mp4,audio/ogg,.mp3,.m4a,.ogg", onChange: (e) => setFiles(Array.from(e.target.files || [])) })] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { disabled: state.busy, children: "Добавить главы" })
+			] })
 		] }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { message: state.message, success: state.success })
 	] });
@@ -35710,7 +35745,25 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 							(0, import_jsx_runtime.jsxs)("section", { className: "lit-block", children: [
 								(0, import_jsx_runtime.jsx)("h2", { className: "subhead", children: (settings.audioSection && settings.audioSection.title) || (lang==="uk"?"Аудіокниги":lang==="en"?"Audiobooks":"Аудиокниги") }),
 								(0, import_jsx_runtime.jsx)("p", { className: "page-intro", children: (settings.audioSection && settings.audioSection.intro) || (lang==="uk"?"Слухати онлайн або завантажити MP3.":lang==="en"?"Listen online or download MP3.":"Слушать онлайн или скачать MP3.") }),
-								audios.length ? audios.map((b)=>item(b,true)) : (0, import_jsx_runtime.jsx)("p", { className: "muted", children: lang==="uk"?"Аудіокниг поки немає.":lang==="en"?"No audiobooks yet.":"Аудиокниг пока нет." })
+								audios.length ? audios.map((b) => {
+									const chapters = Array.isArray(b.chapters) && b.chapters.length ? b.chapters : (b.object_key ? [{ id: b.id, title: b.title, object_key: b.object_key }] : []);
+									return (0, import_jsx_runtime.jsxs)("div", { className: "audio-book-group", children: [
+										(0, import_jsx_runtime.jsxs)("button", { type: "button", className: "audio-book-header", onClick: (e) => { const list = e.currentTarget.nextElementSibling; const open = list.style.display !== "none"; list.style.display = open ? "none" : "block"; e.currentTarget.querySelector(".abh-arrow").textContent = open ? "▶" : "▼"; }, children: [(0, import_jsx_runtime.jsx)("span", { children: b.title }), (0, import_jsx_runtime.jsx)("span", { className: "abh-arrow", children: "▶" })] }),
+										(0, import_jsx_runtime.jsxs)("div", { className: "audio-book-chapters", style: { display: "none" }, children: [
+											b.description ? (0, import_jsx_runtime.jsx)("p", { className: "audio-desc", children: b.description }) : null,
+											chapters.map((ch) => {
+												const src = client().storage.from("mayday-images").getPublicUrl(ch.object_key).data.publicUrl;
+												return (0, import_jsx_runtime.jsxs)("div", { className: "resource-link", children: [
+													(0, import_jsx_runtime.jsxs)("div", { children: [
+														(0, import_jsx_runtime.jsx)("h2", { children: ch.title }),
+														(0, import_jsx_runtime.jsx)("audio", { className: "audio-book", src, preload: "metadata", "data-audio-id": ch.id })
+													] }),
+													(0, import_jsx_runtime.jsx)("a", { className: "button", href: src, download: ch.title + ".mp3", children: "Скачать аудио" })
+												] }, ch.id);
+											})
+										] })
+									] }, b.id);
+								}) : (0, import_jsx_runtime.jsx)("p", { className: "muted", children: lang==="uk"?"Аудіокниг поки немає.":lang==="en"?"No audiobooks yet.":"Аудиокниг пока нет." })
 							] }, "audio")
 						];
 					})() })),

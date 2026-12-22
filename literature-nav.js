@@ -377,6 +377,7 @@
 // Group audiobooks by book title
 (function () {
   function groupAudios() {
+    return;
     if (!location.search.includes('page=literature')) return;
     const block = Array.from(document.querySelectorAll('.lit-block')).find(b =>
       /Аудио/i.test(b.querySelector('.subhead')?.textContent || '')
