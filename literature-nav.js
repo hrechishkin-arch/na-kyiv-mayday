@@ -230,6 +230,20 @@
     document.querySelectorAll('.audio-book-chapters audio, .lit-block audio').forEach(deferAudio);
   }
 
+  function setMediaSession(audio) {
+    if (!('mediaSession' in navigator)) return;
+    const title = audio.closest('.resource-link')?.querySelector('h2')?.textContent?.trim()
+      || audio.closest('.lit-block')?.querySelector('h2, .subhead')?.textContent?.trim()
+      || '\u0410\u0443\u0434\u0438\u043e\u043a\u043d\u0438\u0433\u0430';
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: title,
+      artist: 'Mayday \u2014 \u0410\u043d\u043e\u043d\u0438\u043c\u043d\u044b\u0435 \u041d\u0430\u0440\u043a\u043e\u043c\u0430\u043d\u044b',
+      artwork: [
+        { src: './mayday-lock-artwork.png', sizes: '512x512', type: 'image/png' }
+      ]
+    });
+  }
+
   function makePlayer(audio) {
     if (audio.dataset.fullPlayer) return;
     audio.dataset.fullPlayer = '1';
@@ -258,13 +272,14 @@
 
     playBtn.onclick = () => {
       restoreAudio(audio);
+      setMediaSession(audio);
       if (audio.paused) {
         audio.play().catch(() => {});
       } else {
         audio.pause();
       }
     };
-    audio.onplay = () => { playBtn.textContent = '\u23f8'; };
+    audio.onplay = () => { playBtn.textContent = '\u23f8'; setMediaSession(audio); };
     audio.onpause = () => { playBtn.textContent = '\u25b6'; };
 
     audio.ontimeupdate = () => {
@@ -301,7 +316,6 @@
     if (isOpen) {
       list.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
     } else {
-      // Create player UI only — do NOT restore src until play is clicked
       list.querySelectorAll('audio').forEach(makePlayer);
     }
   }
