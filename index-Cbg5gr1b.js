@@ -32858,7 +32858,11 @@ async function api(url, options = {}) {
 			}
 			const books = await loadAudioBooks();
 			if (method === "DELETE") {
+				const gone = books.find((x) => x.id === data.id);
 				await saveAudioBooks(books.filter((x) => x.id !== data.id));
+				if (gone && gone.object_key && !/^https?:\/\//.test(gone.object_key)) {
+					await db.storage.from("mayday-images").remove([gone.object_key]);
+				}
 				return { ok: true };
 			}
 			const i = books.findIndex((x) => x.id === data.id);
