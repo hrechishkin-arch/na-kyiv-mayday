@@ -34584,7 +34584,7 @@ function AudioManager({ lang, reload }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: ((item.chapters || []).length) + " глав · " + (item.description || "Без описания") })
 			] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: () => { setId(item.id); setTitle(item.title); setDescription(item.description || ""); }, children: "Главы" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: () => { setId(item.id); setTitle(item.title); setDescription(item.description || ""); }, children: "Редактировать" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: state.busy, onClick: () => { if (!confirm("Удалить книгу и все главы?")) return; state.run(async () => { await send("/api/audiobooks", { id: item.id }, "DELETE"); if (id === item.id) reset(); }); }, children: "Удалить" })
 		] }, item.id)) }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: reset, children: "Новая книга" }),
