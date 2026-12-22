@@ -35758,7 +35758,7 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 														(0, import_jsx_runtime.jsx)("h2", { children: ch.title }),
 														(0, import_jsx_runtime.jsx)("audio", { className: "audio-book", src, preload: "metadata", "data-audio-id": ch.id })
 													] }),
-													(0, import_jsx_runtime.jsx)("a", { className: "button", href: src, download: ch.title + ".mp3", children: "Скачать аудио" })
+													(0, import_jsx_runtime.jsx)("a", { className: "download-button", href: src, download: ch.title + ".mp3", children: "Скачать аудио" })
 												] }, ch.id);
 											})
 										] })
