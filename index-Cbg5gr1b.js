@@ -32887,6 +32887,7 @@ async function api(url, options = {}) {
 				id: crypto.randomUUID(),
 				title,
 				description,
+				language: "ru",
 				object_key: uploaded.path,
 				size: file.size,
 				archived: false,
@@ -35681,7 +35682,7 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 						]
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "lit-page", children: (()=>{
 						const isAudio = (b) => b.kind==="audio" || /^https?:\/\//.test(b.object_key||"") || /\.(mp3|m4a|aac|ogg|oga)$/i.test(b.object_key||"") || String(b.object_key||"").startsWith("audio-");
-						const local = materials.filter((b) => b.language === lang);
+						const local = materials.filter((b) => b.kind === "audio" || !b.language || b.language === lang);
 						const pdfs = local.filter((b) => !isAudio(b));
 						const audios = local.filter(isAudio);
 						const item = (b, audio) => {
