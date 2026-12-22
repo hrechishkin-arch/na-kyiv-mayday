@@ -663,3 +663,50 @@ html[data-theme=dark] .fp-time { color: #c8cdd4; }
   text-decoration: none;
   width: auto;
 }
+
+/* === STRONG MOBILE PLAYER FIX === */
+@media (max-width: 500px) {
+  .full-player {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    margin: 6px 0 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    flex-wrap: nowrap !important;
+  }
+  .full-player .fp-play {
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    font-size: 12px !important;
+    padding: 0 !important;
+  }
+  .full-player .fp-seek {
+    flex: 1 1 auto !important;
+    min-width: 40px !important;
+    max-width: none !important;
+    width: auto !important;
+  }
+  .full-player .fp-time {
+    flex: 0 0 auto !important;
+    min-width: 48px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  /* Completely hide mute button and volume slider on phones */
+  .full-player .fp-mute,
+  .full-player .fp-vol {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: 0 0 0 !important;
+    overflow: hidden !important;
+  }
+}
