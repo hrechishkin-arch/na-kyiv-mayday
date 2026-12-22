@@ -623,3 +623,23 @@ html[data-theme=dark] .fp-vol::-webkit-slider-thumb { background: #edf0f4; }
   letter-spacing: 0.02em;
 }
 html[data-theme=dark] .fp-time { color: #c8cdd4; }
+
+.lit-block .resource-link {
+  display: block;
+}
+.lit-block .resource-link .full-player,
+.lit-block .resource-link .md-player {
+  width: 100%;
+  margin-top: 12px;
+}
+.md-player { display: none !important; }
+.full-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.full-player .fp-seek { flex: 1; min-width: 60px; }
+.full-player .fp-vol { width: 70px; flex: 0 0 70px; }

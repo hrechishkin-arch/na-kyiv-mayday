@@ -230,7 +230,7 @@
   }
 
   function enhance(audio) {
-    if (audio.dataset.enhanced) return;
+    if (audio.dataset.enhanced || audio.dataset.fullPlayer || audio.closest(".md-player")) return;
     audio.dataset.enhanced = '1';
     audio.controls = true;
     audio.preload = 'metadata';
@@ -339,9 +339,18 @@
       seek.value = (audio.currentTime / audio.duration) * 100;
       timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
     };
+    const key = 'mayday-audio-' + (audio.dataset.audioId || audio.src);
     audio.onloadedmetadata = () => {
       timeEl.textContent = '0:00 / ' + fmt(audio.duration);
+      const saved = Number(localStorage.getItem(key) || 0);
+      if (saved > 1 && audio.duration && saved < audio.duration - 1) audio.currentTime = saved;
     };
+    const remember = () => {
+      if (audio.currentTime > 0) localStorage.setItem(key, String(Math.floor(audio.currentTime)));
+    };
+    audio.addEventListener('timeupdate', remember);
+    audio.addEventListener('pause', remember);
+    audio.addEventListener('ended', () => localStorage.removeItem(key));
 
     seek.oninput = () => {
       if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
@@ -368,6 +377,7 @@
 // Group audiobooks by book title
 (function () {
   function groupAudios() {
+    return;
     if (!location.search.includes('page=literature')) return;
     const block = Array.from(document.querySelectorAll('.lit-block')).find(b =>
       /Аудио/i.test(b.querySelector('.subhead')?.textContent || '')

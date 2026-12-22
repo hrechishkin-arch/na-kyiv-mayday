@@ -35691,7 +35691,7 @@ function Site({ section, editor = false, authenticated = false, userId }) {
 								(0, import_jsx_runtime.jsx)(BookOpen, {}),
 								(0, import_jsx_runtime.jsxs)("div", { children: [
 									(0, import_jsx_runtime.jsx)("h2", { children: b.title }),
-									audio ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [b.description ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "audio-desc", children: b.description }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AudioBookPlayer, { src, id: b.id })] }) : null
+									audio ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [b.description ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "audio-desc", children: b.description }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("audio", { className: "audio-book", src, preload: "metadata", "data-audio-id": b.id })] }) : null
 								] }),
 								(0, import_jsx_runtime.jsx)(DownloadButton, { id: b.id, lang, title: audio ? (lang==="uk"?"Завантажити аудіо":lang==="en"?"Download audio":"Скачать аудио") : undefined })
 							] }, b.id);
