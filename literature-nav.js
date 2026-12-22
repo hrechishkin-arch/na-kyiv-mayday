@@ -54,7 +54,8 @@
           arrow.style.transform = 'rotate(-90deg)';
           content.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
         } else {
-          content.style.maxHeight = content.scrollHeight + 'px';
+          content.style.maxHeight = 'none';
+          content.style.overflow = 'visible';
           arrow.style.transform = 'rotate(0deg)';
         }
       });
