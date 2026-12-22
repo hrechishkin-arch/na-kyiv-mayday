@@ -158,6 +158,21 @@
     function daysBetween(a, b) {
       return Math.max(0, Math.floor((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000));
     }
+    function calendarDiff(start, end) {
+      let years = end.getFullYear() - start.getFullYear();
+      let months = end.getMonth() - start.getMonth();
+      let days = end.getDate() - start.getDate();
+      if (days < 0) {
+        months -= 1;
+        const prev = new Date(end.getFullYear(), end.getMonth(), 0);
+        days += prev.getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      return { years, months, days };
+    }
     function render() {
       if (!input.value) {
         count.innerHTML = '—<small>укажите дату начала</small>';
@@ -165,16 +180,15 @@
       }
       localStorage.setItem('mayday-clean-since', input.value);
       const start = new Date(input.value + 'T00:00:00');
-      const days = daysBetween(start, new Date());
-      const years = Math.floor(days / 365);
-      const rest = days - years * 365;
-      const months = Math.floor(rest / 30);
-      const d = rest - months * 30;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const totalDays = daysBetween(start, today);
+      const { years, months, days } = calendarDiff(start, today);
       const parts = [];
       if (years) parts.push(years + ' г.');
       if (months) parts.push(months + ' мес.');
-      parts.push(d + ' дн.');
-      count.innerHTML = days + ' дн.<small>' + parts.join(' · ') + '</small>';
+      parts.push(days + ' дн.');
+      count.innerHTML = totalDays + ' дн.<small>' + parts.join(' · ') + '</small>';
     }
     input.onchange = render;
     input.oninput = render;
