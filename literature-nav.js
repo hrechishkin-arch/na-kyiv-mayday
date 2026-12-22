@@ -82,7 +82,7 @@
       if (btn.dataset.audioHooked) return;
       const text = (btn.textContent || '').trim();
       if (!/\u0441\u043a\u0430\u0447\u0430\u0442\u044c \u0430\u0443\u0434\u0438\u043e/i.test(text)) return;
-      const block = btn.closest('.lit-block');
+      const block = btn.closest('.resource-link') || btn.closest('.lit-block');
       const audio = block?.querySelector('audio');
       if (!audio) return;
       const src = audio.dataset.deferredSrc || audio.src;
@@ -205,33 +205,29 @@
   }).observe(document.body, { childList: true, subtree: true });
 })();
 
-// Defer audio src + lazy players — prevent loading all 163 tracks at once
+// Defer audio src until play is clicked — never load all chapters at once
 (function () {
   function deferAudio(audio) {
     if (audio.dataset.deferred) return;
-    const src = audio.src || audio.getAttribute('src');
-    if (!src) return;
+    const src = audio.getAttribute('src') || audio.src;
+    if (!src || src === location.href) return;
     audio.dataset.deferred = '1';
     audio.dataset.deferredSrc = src;
     audio.removeAttribute('src');
     audio.src = '';
     audio.preload = 'none';
-    audio.load();
+    try { audio.load(); } catch (e) {}
   }
 
   function restoreAudio(audio) {
     if (!audio.dataset.deferredSrc) return;
-    if (audio.src && audio.src !== location.href) return;
-    audio.src = audio.dataset.deferredSrc;
+    if (audio.getAttribute('src')) return;
+    audio.setAttribute('src', audio.dataset.deferredSrc);
     audio.preload = 'metadata';
   }
 
-  function deferAllClosed() {
-    document.querySelectorAll('.audio-book-chapters').forEach(list => {
-      if (list.style.display === 'none') {
-        list.querySelectorAll('audio').forEach(deferAudio);
-      }
-    });
+  function deferAll() {
+    document.querySelectorAll('.audio-book-chapters audio, .lit-block audio').forEach(deferAudio);
   }
 
   function makePlayer(audio) {
@@ -263,7 +259,7 @@
     playBtn.onclick = () => {
       restoreAudio(audio);
       if (audio.paused) {
-        audio.play().catch(err => console.warn('play failed', err));
+        audio.play().catch(() => {});
       } else {
         audio.pause();
       }
@@ -276,7 +272,7 @@
       seek.value = (audio.currentTime / audio.duration) * 100;
       timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
     };
-    const key = 'mayday-audio-' + (audio.dataset.audioId || audio.dataset.deferredSrc || audio.src);
+    const key = 'mayday-audio-' + (audio.dataset.audioId || audio.dataset.deferredSrc || '');
     audio.onloadedmetadata = () => {
       timeEl.textContent = '0:00 / ' + fmt(audio.duration);
       const saved = Number(localStorage.getItem(key) || 0);
@@ -290,6 +286,7 @@
     audio.addEventListener('ended', () => localStorage.removeItem(key));
 
     seek.oninput = () => {
+      restoreAudio(audio);
       if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
     };
   }
@@ -297,20 +294,15 @@
   function openBook(header) {
     const list = header.nextElementSibling;
     if (!list || !list.classList.contains('audio-book-chapters')) return;
-    const open = list.style.display !== 'none';
-    list.style.display = open ? 'none' : 'block';
+    const isOpen = list.style.display !== 'none';
+    list.style.display = isOpen ? 'none' : 'block';
     const arrow = header.querySelector('.abh-arrow');
-    if (arrow) arrow.textContent = open ? '\u25b6' : '\u25bc';
-    if (open) {
-      list.querySelectorAll('audio').forEach(a => {
-        try { a.pause(); } catch (e) {}
-        deferAudio(a);
-      });
+    if (arrow) arrow.textContent = isOpen ? '\u25b6' : '\u25bc';
+    if (isOpen) {
+      list.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
     } else {
-      list.querySelectorAll('audio').forEach(a => {
-        restoreAudio(a);
-        makePlayer(a);
-      });
+      // Create player UI only — do NOT restore src until play is clicked
+      list.querySelectorAll('audio').forEach(makePlayer);
     }
   }
 
@@ -326,7 +318,7 @@
   }
 
   function init() {
-    deferAllClosed();
+    deferAll();
     hookBookHeaders();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -336,8 +328,8 @@
   new MutationObserver(() => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      deferAllClosed();
+      deferAll();
       hookBookHeaders();
-    }, 150);
+    }, 100);
   }).observe(document.body, { childList: true, subtree: true });
 })();
