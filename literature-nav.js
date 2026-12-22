@@ -84,14 +84,16 @@
       if (!/\u0441\u043a\u0430\u0447\u0430\u0442\u044c \u0430\u0443\u0434\u0438\u043e/i.test(text)) return;
       const block = btn.closest('.lit-block');
       const audio = block?.querySelector('audio');
-      if (!audio || !audio.src) return;
+      if (!audio) return;
+      const src = audio.dataset.deferredSrc || audio.src;
+      if (!src) return;
       btn.dataset.audioHooked = '1';
       btn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const filename = (audio.src.split('/').pop() || 'audio.mp3').split('?')[0];
+        const filename = (src.split('/').pop() || 'audio.mp3').split('?')[0];
         try {
-          const res = await fetch(audio.src);
+          const res = await fetch(src);
           if (!res.ok) throw new Error('fetch failed');
           const blob = await res.blob();
           const url = URL.createObjectURL(blob);
@@ -104,7 +106,7 @@
           setTimeout(() => URL.revokeObjectURL(url), 60000);
         } catch (err) {
           const a = document.createElement('a');
-          a.href = audio.src;
+          a.href = src;
           a.download = filename;
           document.body.appendChild(a);
           a.click();
@@ -203,13 +205,39 @@
   }).observe(document.body, { childList: true, subtree: true });
 })();
 
-// Full audiobook player — LAZY: only for visible chapters
+// Defer audio src + lazy players — prevent loading all 163 tracks at once
 (function () {
+  function deferAudio(audio) {
+    if (audio.dataset.deferred) return;
+    const src = audio.src || audio.getAttribute('src');
+    if (!src) return;
+    audio.dataset.deferred = '1';
+    audio.dataset.deferredSrc = src;
+    audio.removeAttribute('src');
+    audio.src = '';
+    audio.preload = 'none';
+    audio.load();
+  }
+
+  function restoreAudio(audio) {
+    if (!audio.dataset.deferredSrc) return;
+    if (audio.src && audio.src !== location.href) return;
+    audio.src = audio.dataset.deferredSrc;
+    audio.preload = 'metadata';
+  }
+
+  function deferAllClosed() {
+    document.querySelectorAll('.audio-book-chapters').forEach(list => {
+      if (list.style.display === 'none') {
+        list.querySelectorAll('audio').forEach(deferAudio);
+      }
+    });
+  }
+
   function makePlayer(audio) {
     if (audio.dataset.fullPlayer) return;
     audio.dataset.fullPlayer = '1';
     audio.controls = false;
-    audio.preload = 'none';
     audio.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;';
 
     const wrap = document.createElement('div');
@@ -233,7 +261,7 @@
     }
 
     playBtn.onclick = () => {
-      if (audio.preload === 'none') audio.preload = 'metadata';
+      restoreAudio(audio);
       if (audio.paused) {
         audio.play().catch(err => console.warn('play failed', err));
       } else {
@@ -248,7 +276,7 @@
       seek.value = (audio.currentTime / audio.duration) * 100;
       timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
     };
-    const key = 'mayday-audio-' + (audio.dataset.audioId || audio.src);
+    const key = 'mayday-audio-' + (audio.dataset.audioId || audio.dataset.deferredSrc || audio.src);
     audio.onloadedmetadata = () => {
       timeEl.textContent = '0:00 / ' + fmt(audio.duration);
       const saved = Number(localStorage.getItem(key) || 0);
@@ -266,40 +294,40 @@
     };
   }
 
-  function scanVisible() {
-    // Only create players for audio inside currently visible chapter lists
-    document.querySelectorAll('.audio-book-chapters').forEach(list => {
-      if (list.style.display === 'none') return;
-      list.querySelectorAll('audio').forEach(makePlayer);
-    });
+  function openBook(header) {
+    const list = header.nextElementSibling;
+    if (!list || !list.classList.contains('audio-book-chapters')) return;
+    const open = list.style.display !== 'none';
+    list.style.display = open ? 'none' : 'block';
+    const arrow = header.querySelector('.abh-arrow');
+    if (arrow) arrow.textContent = open ? '\u25b6' : '\u25bc';
+    if (open) {
+      list.querySelectorAll('audio').forEach(a => {
+        try { a.pause(); } catch (e) {}
+        deferAudio(a);
+      });
+    } else {
+      list.querySelectorAll('audio').forEach(a => {
+        restoreAudio(a);
+        makePlayer(a);
+      });
+    }
   }
 
-  // Book header toggle — works even if React created the structure
   function hookBookHeaders() {
     document.querySelectorAll('.audio-book-header').forEach(header => {
       if (header.dataset.hooked) return;
       header.dataset.hooked = '1';
       header.addEventListener('click', (e) => {
         e.stopPropagation();
-        const list = header.nextElementSibling;
-        if (!list || !list.classList.contains('audio-book-chapters')) return;
-        const open = list.style.display !== 'none';
-        list.style.display = open ? 'none' : 'block';
-        const arrow = header.querySelector('.abh-arrow');
-        if (arrow) arrow.textContent = open ? '\u25b6' : '\u25bc';
-        if (open) {
-          list.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
-        } else {
-          // Create players only for this opened book
-          list.querySelectorAll('audio').forEach(makePlayer);
-        }
+        openBook(header);
       });
     });
   }
 
   function init() {
+    deferAllClosed();
     hookBookHeaders();
-    scanVisible();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
@@ -308,8 +336,8 @@
   new MutationObserver(() => {
     clearTimeout(timer);
     timer = setTimeout(() => {
+      deferAllClosed();
       hookBookHeaders();
-      scanVisible();
-    }, 200);
+    }, 150);
   }).observe(document.body, { childList: true, subtree: true });
 })();
