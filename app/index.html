@@ -190,10 +190,30 @@
       today.setHours(0, 0, 0, 0);
       const totalDays = daysBetween(start, today);
       const { years, months, days } = calendarDiff(start, today);
-      const bits = [];
-      if (years) bits.push('<span>' + years + '<small>г.</small></span>');
-      if (months) bits.push('<span>' + months + '<small>мес.</small></span>');
-      bits.push('<span>' + days + '<small>дн.</small></span>');
+      function yearWord(n) {
+        const m = n % 10, m100 = n % 100;
+        if (m100 >= 11 && m100 <= 14) return 'лет';
+        if (m === 1) return 'год';
+        if (m >= 2 && m <= 4) return 'года';
+        return 'лет';
+      }
+      function monthWord(n) {
+        const m = n % 10, m100 = n % 100;
+        if (m100 >= 11 && m100 <= 14) return 'мес.';
+        if (m === 1) return 'мес.';
+        return 'мес.';
+      }
+      function dayWord(n) {
+        const m = n % 10, m100 = n % 100;
+        if (m100 >= 11 && m100 <= 14) return 'дн.';
+        if (m === 1) return 'дн.';
+        return 'дн.';
+      }
+      const bits = [
+        '<span>' + years + '<small>' + yearWord(years) + '</small></span>',
+        '<span>' + months + '<small>' + monthWord(months) + '</small></span>',
+        '<span>' + days + '<small>' + dayWord(days) + '</small></span>'
+      ];
       count.innerHTML = totalDays + ' дн.<div class="breakdown">' + bits.join('') + '</div>';
     }
     input.onchange = render;
