@@ -367,11 +367,6 @@
 
 // Group audiobooks by book title
 (function () {
-  // Map of chapter title -> book name. Add more as books grow.
-  const BOOK_OF = {
-    'Кто такой зависимый': 'Базовый текст'
-  };
-
   function groupAudios() {
     if (!location.search.includes('page=literature')) return;
     const block = Array.from(document.querySelectorAll('.lit-block')).find(b =>
@@ -387,7 +382,7 @@
     const groups = {};
     items.forEach(item => {
       const title = item.querySelector('h2')?.textContent?.trim() || 'Без названия';
-      const book = BOOK_OF[title] || title;
+      const book = title;
       if (!groups[book]) groups[book] = [];
       groups[book].push(item);
     });
