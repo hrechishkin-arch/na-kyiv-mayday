@@ -32869,12 +32869,15 @@ async function api(url, options = {}) {
 		}
 		const form = options.body;
 		const id = String(form.get("id") || "");
-		const title = validText(form.get("title"), 180);
+		const title = String(form.get("title") || "").trim().slice(0, 180);
+		if (!title) throw Error("Укажите название");
 		const description = String(form.get("description") || "").slice(0, 2000);
 		const file = form.get("file");
+		const hasFile = file && typeof file === "object" && file.size > 0 && file.name;
 		const books = await loadAudioBooks();
-		if (!id) {
-			if (!(file instanceof File)) throw Error("invalid");
+		const i = books.findIndex((x) => x.id === id);
+		if (!id || i < 0) {
+			if (!hasFile) throw Error("Выберите аудиофайл");
 			const uploaded = await uploadProductImage(file);
 			const item = {
 				id: crypto.randomUUID(),
@@ -32890,10 +32893,8 @@ async function api(url, options = {}) {
 			await saveAudioBooks(books);
 			return item;
 		}
-		const i = books.findIndex((x) => x.id === id);
-		if (i < 0) throw Error("invalid");
 		const next = { ...books[i], title, description, updated_at: new Date().toISOString() };
-		if (file instanceof File) {
+		if (hasFile) {
 			const uploaded = await uploadProductImage(file);
 			next.object_key = uploaded.path;
 			next.size = file.size;
@@ -34277,7 +34278,7 @@ function useSave(lang, reload) {
 			await reload();
 		} catch (error) {
 			const code = error instanceof Error ? error.message : "";
-			setMessage((code === "too_large" ? t.large : code === "invalid" ? t.invalid : t.error) + (code && code !== "too_large" && code !== "invalid" ? " ["+code+"]" : ""));
+			setMessage(code === "too_large" ? t.large : (code || t.error));
 		} finally {
 			setBusy(false);
 		}
