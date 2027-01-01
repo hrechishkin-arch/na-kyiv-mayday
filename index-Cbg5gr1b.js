@@ -35225,12 +35225,12 @@ function TraditionMenu({ lang, settings }) {
 		let frame;
 		const tick = (now) => {
 			const raw = Math.min(1, (now - start) / dur);
-			const e = closing ? raw * raw : 1 - Math.pow(1 - raw, 3);
-			const k = closing ? e : 1 - e;
+			const eased = 1 - Math.pow(1 - raw, 3);
+			const k = closing ? eased : 1 - eased;
 			el.style.clipPath = genieClip(k);
 			el.style.transformOrigin = "top center";
-			el.style.transform = "translateY(" + (-22 * k) + "px) scale(" + (1 - 0.55 * k) + "," + (1 - 0.78 * k) + ")";
-			el.style.opacity = String(1 - 0.25 * k);
+			el.style.transform = "translateY(" + (-36 * k) + "px) scale(" + (1 - 0.72 * k) + "," + (1 - 0.9 * k) + ")";
+			el.style.opacity = String(1 - 0.85 * k);
 			if (raw < 1) frame = requestAnimationFrame(tick);
 			else if (!closing) {
 				el.style.clipPath = "";
