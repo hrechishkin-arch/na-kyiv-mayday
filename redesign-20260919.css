@@ -562,7 +562,6 @@ html[data-theme="dark"] .md-play { background: #fff; color: #111; }
 html[data-theme="dark"] .md-time, html[data-theme="dark"] .audio-desc { color: #c8c8c8; }
 
 .tradition-actions { display: flex; gap: 6px; margin-top: 0; justify-content: flex-end; width: auto; align-items: center; }
-.tradition-actions button:disabled { opacity: 1; cursor: default; background: #d7d7d7 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
 .tradition-actions button,
 .tradition-drop .tradition-actions button {
   border: 0 !important; border-radius: 8px; background: #111 !important; color: #fff !important;
@@ -572,6 +571,13 @@ html[data-theme="dark"] .md-time, html[data-theme="dark"] .audio-desc { color: #
 html[data-theme=dark] .tradition-actions button,
 html[data-theme=dark] .tradition-drop .tradition-actions button {
   background: #111 !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+.tradition-actions button:disabled,
+.tradition-drop .tradition-actions button:disabled,
+html[data-theme=dark] .tradition-actions button:disabled,
+html[data-theme=dark] .tradition-drop .tradition-actions button:disabled {
+  background: #d5d5d5 !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+  opacity: 1; cursor: default;
 }
 
 .tradition-item strong {
