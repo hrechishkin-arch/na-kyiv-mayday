@@ -600,3 +600,16 @@ body.page-leave #root { animation: pageOut .12s ease forwards; }
 html { scrollbar-gutter: stable; }
 body { overflow-x: hidden; }
 .lit-page, .lit-block, .lit-block-content { max-width: 100%; overflow-x: hidden; }
+
+button, a.button, .button, .download-button, .read-button,
+.tradition-btn, .tradition-actions button, .hero-actions a,
+.header nav a, .languages button, .tradition-item button {
+  transition: transform .12s ease, filter .12s ease, background .12s ease;
+}
+button:active, a.button:active, .button:active, .download-button:active,
+.read-button:active, .tradition-btn:active, .tradition-actions button:active,
+.hero-actions a:active, .header nav a:active, .languages button:active,
+.tradition-item button:active {
+  transform: scale(.96);
+  filter: brightness(.88);
+}
