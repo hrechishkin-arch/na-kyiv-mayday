@@ -35192,6 +35192,12 @@ function ThemeToggle({ lang }) {
 }
 function TraditionMenu({ lang, settings }) {
 	const [open, setOpen] = (0, import_react.useState)(false);
+	const [closing, setClosing] = (0, import_react.useState)(false);
+	const closeMenu = () => {
+		if (!open || closing) return;
+		setClosing(true);
+		setTimeout(() => { closeMenu(); setClosing(false); }, 260);
+	};
 	const [copied, setCopied] = (0, import_react.useState)("");
 	const [box, setBox] = (0, import_react.useState)(null);
 	const wrapRef = (0, import_react.useRef)(null);
@@ -35230,10 +35236,10 @@ function TraditionMenu({ lang, settings }) {
 			type: "button",
 			className: "tradition-btn",
 			"aria-expanded": open,
-			onClick: () => setOpen(!open),
+			onClick: () => open ? closeMenu() : setOpen(true),
 			children: t.traditionBtn || (lang==="uk"?"7 традиція":lang==="en"?"7th Tradition":"7 традиция")
 		}),
-		open && (0, import_jsx_runtime.jsxs)("div", { className: "tradition-drop", style: box ? { position: "fixed", top: box.top, left: box.left, width: box.width, right: "auto" } : null, children: [
+		open && (0, import_jsx_runtime.jsxs)("div", { className: closing ? "tradition-drop closing" : "tradition-drop", style: box ? { position: "fixed", top: box.top, left: box.left, width: box.width, right: "auto" } : null, children: [
 			items.map((it) => {
 				const detail = String(it.detail || "").trim();
 				const rawLink = String(it.link || "").trim();
