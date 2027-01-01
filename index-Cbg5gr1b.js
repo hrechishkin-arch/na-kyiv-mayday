@@ -35301,7 +35301,7 @@ function TraditionMenu({ lang, settings }) {
 			type: "button",
 			className: "tradition-btn",
 			"aria-expanded": open,
-			onClick: (e) => { e.preventDefault(); e.stopPropagation(); open ? closeMenu() : setOpen(true); }, onTouchEnd: (e) => { e.preventDefault(); e.stopPropagation(); open ? closeMenu() : setOpen(true); },
+			onTouchStart: (e) => e.stopPropagation(), onClick: (e) => { e.preventDefault(); e.stopPropagation(); open ? closeMenu() : setOpen(true); },
 			children: t.traditionBtn || (lang==="uk"?"7 традиція":lang==="en"?"7th Tradition":"7 традиция")
 		}),
 		open && (0, import_jsx_runtime.jsxs)("div", { className: closing ? "tradition-drop closing" : "tradition-drop", style: box ? { position: "fixed", top: box.top, left: box.left, width: box.width, right: "auto" } : null, children: [
