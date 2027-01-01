@@ -35241,15 +35241,15 @@ function TraditionMenu({ lang, settings }) {
 				return (0, import_jsx_runtime.jsxs)("div", { className: "tradition-item", children: [
 					(0, import_jsx_runtime.jsx)("strong", { children: (0, import_jsx_runtime.jsx)(Field$1, { value: it.title, lang }) }),
 					(0, import_jsx_runtime.jsxs)("div", { className: "tradition-actions", children: [
-						link ? (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: () => window.open(link, "_blank", "noopener"), children: lang==="uk"?"Перейти":lang==="en"?"Open":"Перейти" }) : null,
-						detail ? (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: async () => {
+						(0, import_jsx_runtime.jsx)("button", { type: "button", disabled: !link, onClick: () => link && window.open(link, "_blank", "noopener"), children: lang==="uk"?"Перейти":lang==="en"?"Open":"Перейти" }),
+						(0, import_jsx_runtime.jsx)("button", { type: "button", disabled: !detail, onClick: async () => {
+							if (!detail) return;
 							try { await navigator.clipboard.writeText(detail); } catch (e) {
 								const ta = document.createElement("textarea"); ta.value = detail; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
 							}
 							setCopied(it.id);
 							setTimeout(() => setCopied(""), 1600);
-						}, children: copied === it.id ? (lang==="uk"?"Скопійовано":lang==="en"?"Copied":"Скопировано") : (lang==="uk"?"Копіювати":lang==="en"?"Copy":"Копировать") }) : null,
-						!link && !detail ? (0, import_jsx_runtime.jsx)("span", { children: lang==="uk"?"Немає реквізитів":lang==="en"?"No details yet":"Нет реквизитов" }) : null
+						}, children: copied === it.id ? (lang==="uk"?"Скопійовано":lang==="en"?"Copied":"Скопировано") : (lang==="uk"?"Копіювати":lang==="en"?"Copy":"Копировать") })
 					] })
 				] }, it.id);
 			})
