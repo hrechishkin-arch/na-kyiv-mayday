@@ -569,3 +569,9 @@ html[data-theme=dark] .tradition-actions button,
 html[data-theme=dark] .tradition-drop .tradition-actions button {
   background: #111 !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
 }
+
+.tradition-item strong {
+  align-self: flex-start;
+  margin-left: 22%;
+  text-align: left;
+}
