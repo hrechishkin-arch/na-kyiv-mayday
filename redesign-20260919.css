@@ -558,8 +558,13 @@ html[data-theme="dark"] .md-play { background: #fff; color: #111; }
 html[data-theme="dark"] .md-time, html[data-theme="dark"] .audio-desc { color: #c8c8c8; }
 
 .tradition-actions { display: flex; gap: 8px; margin-top: 8px; }
-.tradition-actions button {
-  border: 0; border-radius: 8px; background: #111; color: #fff;
+.tradition-actions button,
+.tradition-drop .tradition-actions button {
+  border: 0 !important; border-radius: 8px; background: #111 !important; color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
   padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer;
 }
-html[data-theme=dark] .tradition-actions button { background: #c9d6e6; color: #111; }
+html[data-theme=dark] .tradition-actions button,
+html[data-theme=dark] .tradition-drop .tradition-actions button {
+  background: #111 !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
