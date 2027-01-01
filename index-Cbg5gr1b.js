@@ -33158,6 +33158,7 @@ function validateCommunityPatch(data) {
 			validText(it.id, 40);
 			text(it.title, 80);
 			if (typeof it.detail !== "string" || it.detail.length > 400) throw Error("invalid");
+			if (it.link != null && (typeof it.link !== "string" || it.link.length > 800)) throw Error("invalid");
 		}
 	}
 	if (data.products) {
@@ -35130,19 +35131,20 @@ function TraditionManager({ lang, initial, reload }) {
 	const [draft, setDraft] = (0, import_react.useState)(() => {
 		const base = structuredClone(defaultCommunity.tradition);
 		const cur = initial && initial.tradition && initial.tradition.items;
-		return { items: (cur && cur.length ? cur : base.items).map((it) => ({ id: it.id, title: { ru: "", uk: "", en: "", ...it.title }, detail: it.detail || "" })) };
+		return { items: (cur && cur.length ? cur : base.items).map((it) => ({ id: it.id, title: { ru: "", uk: "", en: "", ...it.title }, detail: it.detail || "", link: it.link || "" })) };
 	});
 	const [editLang, setEditLang] = (0, import_react.useState)(lang);
 	const state = useSave(lang, reload);
 	return (0, import_jsx_runtime.jsxs)("section", { children: [
 		(0, import_jsx_runtime.jsx)("h2", { children: lang==="uk"?"7 традиція":lang==="en"?"7th Tradition":"7 традиция" }),
-		(0, import_jsx_runtime.jsx)("p", { children: lang==="uk"?"Підпис кнопки змінюється у «Текстах сайту». Тут — три рядки реквізитів.":lang==="en"?"The button label is edited in Site texts. Here are the three payment rows.":"Подпись кнопки меняется в «Текстах сайта». Здесь — три строки реквизитов." }),
+		(0, import_jsx_runtime.jsx)("p", { children: lang==="uk"?"Підпис кнопки змінюється у «Текстах сайту». Тут — три рядки реквізитів.":lang==="en"?"The button label is edited in Site texts. Here are the three payment rows.":"Подпись кнопки меняется в «Текстах сайта». Ссылка открывает банкинг, номер карты копируется." }),
 		(0, import_jsx_runtime.jsx)(Languages, { value: editLang, onChange: setEditLang }),
 		(0, import_jsx_runtime.jsxs)("form", { className: "manage-form", onSubmit: (e) => { e.preventDefault(); state.run(async () => { await send("/api/community", { tradition: draft }); }); }, children: [
 			draft.items.map((it, idx) => (0, import_jsx_runtime.jsxs)("fieldset", { children: [
 				(0, import_jsx_runtime.jsx)("legend", { children: it.id }),
 				(0, import_jsx_runtime.jsxs)("label", { children: [lang==="uk"?"Назва рядка":lang==="en"?"Row title":"Название строки", (0, import_jsx_runtime.jsx)("input", { value: it.title[editLang] || "", maxLength: 80, onChange: (e) => { const items = draft.items.map((x,i)=> i===idx?{...x,title:{...x.title,[editLang]:e.target.value}}:x); setDraft({ items }); } })] }),
-				(0, import_jsx_runtime.jsxs)("label", { children: [lang==="uk"?"Номер картки / адреса":lang==="en"?"Card number / address":"Номер карты / адрес", (0, import_jsx_runtime.jsx)("input", { value: it.detail, maxLength: 400, onChange: (e) => { const items = draft.items.map((x,i)=> i===idx?{...x,detail:e.target.value}:x); setDraft({ items }); } })] })
+				(0, import_jsx_runtime.jsxs)("label", { children: [lang==="uk"?"Номер картки":lang==="en"?"Card number":"Номер карты", (0, import_jsx_runtime.jsx)("input", { value: it.detail, maxLength: 400, onChange: (e) => { const items = draft.items.map((x,i)=> i===idx?{...x,detail:e.target.value}:x); setDraft({ items }); } })] }),
+				(0, import_jsx_runtime.jsxs)("label", { children: [lang==="uk"?"Посилання на банкінг":lang==="en"?"Banking link":"Ссылка на банкинг", (0, import_jsx_runtime.jsx)("input", { value: it.link || "", maxLength: 800, placeholder: "https://", onChange: (e) => { const items = draft.items.map((x,i)=> i===idx?{...x,link:e.target.value}:x); setDraft({ items }); } })] })
 			] }, it.id)),
 			(0, import_jsx_runtime.jsx)("button", { className: "button", disabled: state.busy, children: state.busy ? b.saving : t.save })
 		] }),
@@ -35232,23 +35234,25 @@ function TraditionMenu({ lang, settings }) {
 			children: t.traditionBtn || (lang==="uk"?"7 традиція":lang==="en"?"7th Tradition":"7 традиция")
 		}),
 		open && (0, import_jsx_runtime.jsxs)("div", { className: "tradition-drop", style: box ? { position: "fixed", top: box.top, left: box.left, width: box.width, right: "auto" } : null, children: [
-			items.map((it) => (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				className: "tradition-item",
-				onClick: async () => {
-					const val = String(it.detail || "").trim();
-					if (!val) return;
-					try { await navigator.clipboard.writeText(val); } catch (e) {
-						const ta = document.createElement("textarea"); ta.value = val; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-					}
-					setCopied(it.id);
-					setTimeout(() => setCopied(""), 1600);
-				},
-				children: [
+			items.map((it) => {
+				const detail = String(it.detail || "").trim();
+				const rawLink = String(it.link || "").trim();
+				const link = rawLink ? (/^https?:\/\//i.test(rawLink) ? rawLink : "https://" + rawLink) : "";
+				return (0, import_jsx_runtime.jsxs)("div", { className: "tradition-item", children: [
 					(0, import_jsx_runtime.jsx)("strong", { children: (0, import_jsx_runtime.jsx)(Field$1, { value: it.title, lang }) }),
-					(0, import_jsx_runtime.jsx)("span", { children: copied === it.id ? (lang==="uk"?"Скопійовано":lang==="en"?"Copied":"Скопировано") : (it.detail ? (lang==="uk"?"Копіювати":lang==="en"?"Copy":"Копировать") : (lang==="uk"?"Немає реквізитів":lang==="en"?"No details yet":"Нет реквизитов")) })
-				]
-			}, it.id))
+					(0, import_jsx_runtime.jsxs)("div", { className: "tradition-actions", children: [
+						link ? (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: () => window.open(link, "_blank", "noopener"), children: lang==="uk"?"Перейти":lang==="en"?"Open":"Перейти" }) : null,
+						detail ? (0, import_jsx_runtime.jsx)("button", { type: "button", onClick: async () => {
+							try { await navigator.clipboard.writeText(detail); } catch (e) {
+								const ta = document.createElement("textarea"); ta.value = detail; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+							}
+							setCopied(it.id);
+							setTimeout(() => setCopied(""), 1600);
+						}, children: copied === it.id ? (lang==="uk"?"Скопійовано":lang==="en"?"Copied":"Скопировано") : (lang==="uk"?"Копіювати":lang==="en"?"Copy":"Копировать") }) : null,
+						!link && !detail ? (0, import_jsx_runtime.jsx)("span", { children: lang==="uk"?"Немає реквізитів":lang==="en"?"No details yet":"Нет реквизитов" }) : null
+					] })
+				] }, it.id);
+			})
 		] })
 	] });
 }
