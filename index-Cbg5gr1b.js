@@ -35196,8 +35196,51 @@ function TraditionMenu({ lang, settings }) {
 	const closeMenu = () => {
 		if (!open || closing) return;
 		setClosing(true);
-		setTimeout(() => { setOpen(false); setClosing(false); }, 320);
+		setTimeout(() => { setOpen(false); setClosing(false); }, 520);
 	};
+	const genieClip = (e) => {
+		const steps = 10;
+		const pts = [];
+		for (let i = 0; i <= steps; i++) {
+			const y = i / steps;
+			const curve = Math.pow(1 - y, 1.35);
+			const inset = (4 + 44 * curve) * Math.pow(e, 0.8);
+			pts.push((100 - inset) + "% " + (y * 100) + "%");
+		}
+		for (let i = steps; i >= 0; i--) {
+			const y = i / steps;
+			const curve = Math.pow(1 - y, 1.35);
+			const inset = (4 + 44 * curve) * Math.pow(e, 0.8);
+			pts.push(inset + "% " + (y * 100) + "%");
+		}
+		return "polygon(" + pts.join(",") + ")";
+	};
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const el = wrapRef.current && wrapRef.current.querySelector(".tradition-drop");
+		if (!el) return;
+		el.style.animation = "none";
+		const start = performance.now();
+		const dur = closing ? 480 : 520;
+		let frame;
+		const tick = (now) => {
+			const raw = Math.min(1, (now - start) / dur);
+			const e = closing ? raw * raw : 1 - Math.pow(1 - raw, 3);
+			const k = closing ? e : 1 - e;
+			el.style.clipPath = genieClip(k);
+			el.style.transformOrigin = "top center";
+			el.style.transform = "translateY(" + (-22 * k) + "px) scale(" + (1 - 0.55 * k) + "," + (1 - 0.78 * k) + ")";
+			el.style.opacity = String(1 - 0.25 * k);
+			if (raw < 1) frame = requestAnimationFrame(tick);
+			else if (!closing) {
+				el.style.clipPath = "";
+				el.style.transform = "";
+				el.style.opacity = "";
+			}
+		};
+		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
+	}, [open, closing]);
 	const [copied, setCopied] = (0, import_react.useState)("");
 	const [box, setBox] = (0, import_react.useState)(null);
 	const wrapRef = (0, import_react.useRef)(null);
