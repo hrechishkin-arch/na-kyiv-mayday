@@ -54,7 +54,7 @@ header.header,
 }
 html[data-theme=dark] .header,
 html[data-theme=dark] header.header {
-  background: #121416 !important;
+  background: #101216 !important;
   box-shadow: none;
 }
 

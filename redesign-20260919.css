@@ -619,3 +619,11 @@ button:active, a.button:active, .button:active, .download-button:active,
   transform: scale(.96);
   filter: brightness(.88);
 }
+
+html[data-theme=dark] body,
+html[data-theme=dark] .header,
+html[data-theme=dark] header.header,
+html[data-theme=dark] main,
+html[data-theme=dark] .page {
+  background: #101216 !important;
+}
