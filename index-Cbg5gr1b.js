@@ -35215,27 +35215,47 @@ function TraditionMenu({ lang, settings }) {
 		}
 		return "polygon(" + pts.join(",") + ")";
 	};
-	(0, import_react.useEffect)(() => {
-		if (!open) return;
-		const el = wrapRef.current && wrapRef.current.querySelector(".tradition-drop");
+	const genieRef = (0, import_react.useRef)(null);
+	const applyGenie = (el, k) => {
 		if (!el) return;
 		el.style.animation = "none";
+		el.style.webkitClipPath = genieClip(k);
+		el.style.clipPath = genieClip(k);
+		el.style.transformOrigin = "top center";
+		el.style.webkitTransformOrigin = "top center";
+		el.style.transform = "translateY(" + (-36 * k) + "px) scale(" + (1 - 0.72 * k) + "," + (1 - 0.9 * k) + ")";
+		el.style.opacity = String(1 - 0.85 * k);
+	};
+	(0, import_react.useLayoutEffect)(() => {
+		const run = genieRef.current;
+		if (!open || !run) return;
+		const el = wrapRef.current && wrapRef.current.querySelector(".tradition-drop");
+		if (el) applyGenie(el, run.k);
+	});
+	(0, import_react.useEffect)(() => {
+		if (!open) { genieRef.current = null; return; }
+		const el0 = wrapRef.current && wrapRef.current.querySelector(".tradition-drop");
+		if (!el0) return;
 		const start = performance.now();
 		const dur = closing ? 480 : 520;
+		genieRef.current = { k: closing ? 0 : 1 };
 		let frame;
 		const tick = (now) => {
 			const raw = Math.min(1, (now - start) / dur);
 			const eased = 1 - Math.pow(1 - raw, 3);
 			const k = closing ? eased : 1 - eased;
-			el.style.clipPath = genieClip(k);
-			el.style.transformOrigin = "top center";
-			el.style.transform = "translateY(" + (-36 * k) + "px) scale(" + (1 - 0.72 * k) + "," + (1 - 0.9 * k) + ")";
-			el.style.opacity = String(1 - 0.85 * k);
+			genieRef.current = { k };
+			const el = wrapRef.current && wrapRef.current.querySelector(".tradition-drop");
+			applyGenie(el, k);
 			if (raw < 1) frame = requestAnimationFrame(tick);
 			else if (!closing) {
-				el.style.clipPath = "";
-				el.style.transform = "";
-				el.style.opacity = "";
+				genieRef.current = null;
+				if (el) {
+					el.style.clipPath = "";
+					el.style.webkitClipPath = "";
+					el.style.transform = "";
+					el.style.opacity = "";
+				}
 			}
 		};
 		frame = requestAnimationFrame(tick);
@@ -35254,7 +35274,9 @@ function TraditionMenu({ lang, settings }) {
 			let left = r.right - width;
 			if (left < 12) left = 12;
 			if (left + width > window.innerWidth - 12) left = Math.max(12, window.innerWidth - width - 12);
-			setBox({ top: Math.round(r.bottom + 8), left: Math.round(left), width: Math.round(width) });
+			if (closing) return;
+			const next = { top: Math.round(r.bottom + 8), left: Math.round(left), width: Math.round(width) };
+			setBox((cur) => cur && cur.top === next.top && cur.left === next.left && cur.width === next.width ? cur : next);
 		};
 		place();
 		const onDoc = (e) => {
@@ -35279,7 +35301,7 @@ function TraditionMenu({ lang, settings }) {
 			type: "button",
 			className: "tradition-btn",
 			"aria-expanded": open,
-			onClick: () => open ? closeMenu() : setOpen(true),
+			onClick: (e) => { e.preventDefault(); e.stopPropagation(); open ? closeMenu() : setOpen(true); }, onTouchEnd: (e) => { e.preventDefault(); e.stopPropagation(); open ? closeMenu() : setOpen(true); },
 			children: t.traditionBtn || (lang==="uk"?"7 традиція":lang==="en"?"7th Tradition":"7 традиция")
 		}),
 		open && (0, import_jsx_runtime.jsxs)("div", { className: closing ? "tradition-drop closing" : "tradition-drop", style: box ? { position: "fixed", top: box.top, left: box.left, width: box.width, right: "auto" } : null, children: [
