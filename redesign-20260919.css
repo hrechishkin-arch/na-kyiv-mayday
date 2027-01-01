@@ -585,3 +585,14 @@ html[data-theme=dark] .tradition-drop .tradition-actions button {
   animation: traditionOut .22s ease forwards !important;
   pointer-events: none;
 }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pageOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(8px); }
+}
+#root { animation: pageIn .38s ease; }
+body.page-leave #root { animation: pageOut .22s ease forwards; }
