@@ -35196,7 +35196,7 @@ function TraditionMenu({ lang, settings }) {
 	const closeMenu = () => {
 		if (!open || closing) return;
 		setClosing(true);
-		setTimeout(() => { closeMenu(); setClosing(false); }, 260);
+		setTimeout(() => { setOpen(false); setClosing(false); }, 320);
 	};
 	const [copied, setCopied] = (0, import_react.useState)("");
 	const [box, setBox] = (0, import_react.useState)(null);
@@ -35216,7 +35216,7 @@ function TraditionMenu({ lang, settings }) {
 		place();
 		const onDoc = (e) => {
 			if (e.target && e.target.closest && e.target.closest(".tradition-wrap")) return;
-			setOpen(false);
+			closeMenu();
 		};
 		window.addEventListener("resize", place);
 		window.addEventListener("scroll", place, true);
